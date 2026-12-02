@@ -1,5 +1,4 @@
 #pragma once
-#include <chrono>
 #include <cstdint>
 #include <cstddef>
 
@@ -44,8 +43,4 @@ namespace Kotoba{
         u8 b{0};
         u8 a{255};
     };
-    //Time
-    using Seconds = std::chrono::duration<f32>;
-    //Resources
-    using ResourceID = u64;
 }

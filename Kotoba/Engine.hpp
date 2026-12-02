@@ -2,8 +2,7 @@
 #include <functional>
 #include <memory>
 #include "Kotoba/Window/Window.hpp"
-#include "Kotoba/Core/Types.hpp"
-
+#include "Kotoba/Time/Types.hpp"
 namespace Kotoba{
 
     class ResourceManager;
@@ -29,7 +28,7 @@ namespace Kotoba{
         Engine(Engine&&) = delete;
         Engine& operator=(Engine&&) = delete;
         //Lifecycle function
-        void run(const std::function<void(Seconds dt)>& updateCallback = {});
+        void run(const std::function<void(Seconds dt)>& updateCallback = {}, Seconds updateInterval = Seconds{0});
 
         Window& window();
         ResourceManager& resources();

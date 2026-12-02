@@ -1,6 +1,6 @@
 #pragma once
 #include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Input/Input.hpp"
+#include "Kotoba/Input/PrimitiveInput.hpp"
 #include <memory>
 #include <vector>
 #include <functional>

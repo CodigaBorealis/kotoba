@@ -17,15 +17,15 @@ find_package(raylib 5.0 REQUIRED)
 add_executable(Kotoba
     src/Window.cpp
     src/Resources.cpp
-    src/Utils.cpp
+    src/StringUtils.cpp
     src/Input.cpp
     src/Types.cpp
-    src/Renderer.cpp
+    src/WindowRenderer.cpp
     src/Rect.cpp
     src/Vec.cpp
     src/SceneExtractor.cpp
     src/AudioPlayer.cpp
-    src/ResourceManager.cpp
+    src/ResourceLoader.cpp
     src/Engine.cpp
     src/Clock.cpp
     src/EventDispatcher.cpp

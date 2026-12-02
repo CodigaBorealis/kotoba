@@ -1,4 +1,4 @@
-#include "Kotoba/Utils/Utils.hpp"
+#include "Kotoba/Utils/StringUtils.hpp"
 #include <algorithm>
 #include <cctype>
 

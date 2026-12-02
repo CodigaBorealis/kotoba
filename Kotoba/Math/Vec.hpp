@@ -131,9 +131,9 @@ namespace Kotoba{
         *Returns the length as a double
         */
 
-        f64 length() const{
+        f32 length() const{
 
-        return std::hypot(static_cast<f64>(x), static_cast<f64>(y));
+        return std::hypot(static_cast<f32>(x), static_cast<f32>(y));
         
         }
 
@@ -157,7 +157,7 @@ namespace Kotoba{
 
         Vec<T> normalized() const requires std::is_floating_point_v<T>{
 
-            f64 len = length();
+            f32 len = length();
 
             if(len == T{0}) return {T{0}, T{0}};
 
@@ -171,7 +171,7 @@ namespace Kotoba{
         *Returns the distance as a double
         */
 
-        static f64 distance(const Vec<T>& a, const Vec<T>& b){
+        static f32 distance(const Vec<T>& a, const Vec<T>& b){
 
             return (a - b).length();
         }
@@ -226,6 +226,11 @@ namespace Kotoba{
 
             return {flipX ? -x : x, flipY ? -y : y};
         };
+
+        f32 cross(Vec a, Vec b) const{
+
+            return a.x * b.y - a.y * b.x;
+        }
 
         T x{};//horizontal component
         T y{};//vertical component

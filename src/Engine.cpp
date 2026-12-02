@@ -1,15 +1,11 @@
 #include "Kotoba/Engine.hpp"
-#include "Kotoba/Clock/Clock.hpp"
+#include "Kotoba/Time/Time.hpp"
 #include "Kotoba/Components/Components.hpp"
 #include "Kotoba/Audio/AudioPlayer.hpp"
-#include "Kotoba/Input/EventDispatcher.hpp"
 #include "Kotoba/Input/Input.hpp"
-#include "Kotoba/Input/Types.hpp"
 #include "Kotoba/Renderer/Renderer.hpp"
-#include "Kotoba/Renderer/SceneExtractor.hpp"
 #include "Kotoba/Scene/Scene.hpp"
 #include "Kotoba/ResourceManager/ResourceManager.hpp"
-#include "Kotoba/Input/Input.hpp"
 #include "Kotoba/SharedData/SharedData.hpp"
 
 #include <vector>
@@ -37,8 +33,9 @@ namespace Kotoba{
 
         void render(){
 
+            //this code should be moved to a subsystem or smth
             renderer.beginFrame();
-
+            
             auto commands = extractor.collectDrawCommands(activeScene);
             renderer.submitBatch(commands);
 
@@ -48,6 +45,7 @@ namespace Kotoba{
 
         void update(){
 
+            //this shouldnt be here
             auto audioCommands= extractor.collectAudioCommands(activeScene); 
 
             audio.submitBatch(audioCommands);
@@ -132,7 +130,9 @@ namespace Kotoba{
 
     Engine::~Engine() = default;
 
-    void Engine::run(const std::function<void(Seconds dt)>& updateCallback){
+    void Engine::run(const std::function<void(Seconds dt)>& updateCallback, Seconds updateInterval){
+
+        Seconds accumulator{0};
 
         while(!impl->window.shouldClose()){
 
@@ -140,7 +140,14 @@ namespace Kotoba{
 
             impl->update();
 
-            if(updateCallback) updateCallback(impl->clock.deltaTime());
+            accumulator += impl->clock.deltaTime();
+
+            if(updateCallback && accumulator >= updateInterval){
+                
+                updateCallback(impl->clock.deltaTime());
+
+                accumulator -= updateInterval;
+            }
 
             impl->render();
 

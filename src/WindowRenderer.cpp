@@ -1,14 +1,10 @@
-#include "Kotoba/Renderer/Renderer.hpp"
-#include "Kotoba/Core/ErrorCode.hpp"
-#include "Kotoba/Core/Exception.hpp"
-#include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Math/Rect.hpp"
-#include "Kotoba/Math/Vec.hpp"
+#include "Kotoba/Renderer/WindowRenderer.hpp"
+#include "Kotoba/Core/Core.hpp"
+#include "Kotoba/Math/Math.hpp"
 #include "Kotoba/Renderer/Types.hpp"
 #include "Kotoba/Window/Window.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Resources.hpp"
-#include "Kotoba/Components/GraphicalComponents.hpp"
 #include <iterator>
 
 namespace Kotoba{

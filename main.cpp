@@ -1,8 +1,5 @@
-#include "Kotoba/Components/InputComponents.hpp"
-#include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Input/EventDispatcher.hpp"
-#include "Kotoba/Input/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
+#include "Kotoba/Time/Types.hpp"
 #include <iostream>
 
 int main(){
@@ -97,7 +94,12 @@ int main(){
             std::cout << "Right mouse clicked!\n";
         });
         
-        engine.run();
+        Kotoba::Milliseconds time{1000};
+        engine.run([&engine](Kotoba::Seconds){
+
+            std::cout << "application has been running for: " << engine.clock().elapsedTime() << " seconds\n";
+
+        }, Kotoba::Seconds{1});
 
     }catch(const Kotoba::Exception& e){
 

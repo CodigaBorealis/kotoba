@@ -1,6 +1,7 @@
 #pragma once
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Math/Vec.hpp"
+#include "Kotoba/Time/Types.hpp"
 #include <cstddef>
 #include <variant>
 namespace Kotoba{

@@ -1,7 +1,7 @@
 #pragma once
 #include "Kotoba/Core/Concepts.hpp"
 #include "Kotoba/Audio/Types.hpp"
- 
+#include "Kotoba/ResourceManager/Types.hpp"
 namespace Kotoba{
 
     /*

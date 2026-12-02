@@ -1,4 +1,4 @@
-#include "Kotoba/Clock/Clock.hpp"
+#include "Kotoba/Time/Clock.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"

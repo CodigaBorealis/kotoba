@@ -1,5 +1,5 @@
 #pragma once
-#include "Kotoba/Core/Types.hpp"
+#include "Types.hpp"
 namespace Kotoba{
 
     class Clock{

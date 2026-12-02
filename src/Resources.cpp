@@ -1,7 +1,7 @@
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
-#include "Kotoba/Utils/Utils.hpp"
+#include "Kotoba/Utils/StringUtils.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include <filesystem>
 

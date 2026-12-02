@@ -1,6 +1,6 @@
 #pragma once
 #include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Utils/Utils.hpp"
+#include "Kotoba/Utils/StringUtils.hpp"
 #include <array>
 #include <cstddef>
 #include <filesystem>
