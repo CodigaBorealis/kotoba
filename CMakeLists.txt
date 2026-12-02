@@ -29,7 +29,7 @@ add_executable(Kotoba
     src/Engine.cpp
     src/Clock.cpp
     src/EventDispatcher.cpp
-    
+    src/NativeFilesystem.cpp
     main.cpp
 )
 
