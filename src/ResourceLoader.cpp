@@ -1,8 +1,10 @@
-#include "Kotoba/ResourceManager/ResourceManager.hpp"
+#include "Kotoba/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"
+#include "Kotoba/Resources/Filesystem/NativeFilesystem.hpp"
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <typeindex>
 #include <unordered_map>
@@ -13,6 +15,11 @@ namespace Kotoba{
     
     struct ResourceManager::Impl{
         
+        Impl(NativeFilesystem& filesystem)
+            :
+            filesystem(filesystem)
+            {}
+
         using Resource = std::variant<std::unique_ptr<Image>, std::unique_ptr<Texture>, std::unique_ptr<Font>, std::unique_ptr<Music>, std::unique_ptr<Sound>>;
 
         template<typename T>
@@ -32,16 +39,17 @@ namespace Kotoba{
 
         ResourceID loadResource(const std::filesystem::path& file){
 
-            if(file.empty()) throw ResourceException("The path to a file cannot be empty", ErrorCode::ResourceLoadFailed);
+            auto normalized = filesystem.resolve(file);
 
-            auto normalized = file.lexically_normal().string();
+            if(!normalized) throw Kotoba::ResourceException("Resource not found inside the root of the project " + (filesystem.root() / file).string(), ErrorCode::ResourceNotFound);
 
-            auto key = std::make_pair(normalized, std::type_index(typeid(T)));
+            auto resolvedString{normalized->string()};
 
+            auto key = std::make_pair(resolvedString, std::type_index(typeid(T)));
 
-            if(seenFiles.contains(key)) throw ResourceException("This file has already been loaded: " + normalized, ErrorCode::ResourceDuplicatedResource);
+            if(seenFiles.contains(key)) throw ResourceException("This file has already been loaded: " + resolvedString, ErrorCode::ResourceDuplicatedResource);
 
-            auto resource = std::make_unique<T>(file);
+            auto resource = std::make_unique<T>(resolvedString.c_str());
 
             ResourceID id = ++lastID;
 
@@ -51,15 +59,16 @@ namespace Kotoba{
             return lastID;  
         }
 
+        NativeFilesystem& filesystem;
         std::set<std::pair<std::string, std::type_index>> seenFiles{};
         std::unordered_map<ResourceID, Resource> resources{};
 
         ResourceID lastID{0};
     };
 
-    ResourceManager::ResourceManager()
+    ResourceManager::ResourceManager(NativeFilesystem& filesystem)
         :
-        impl(std::make_unique<Impl>())
+        impl(std::make_unique<Impl>(filesystem))
         {}
 
     ResourceManager::~ResourceManager() = default;   

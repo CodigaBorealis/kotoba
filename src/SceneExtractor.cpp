@@ -4,7 +4,7 @@
 #include "Kotoba/Input/Input.hpp"
 #include "Kotoba/Input/Types.hpp"
 #include "Kotoba/Renderer/SceneExtractor.hpp"
-#include "Kotoba/ResourceManager/ResourceManager.hpp"
+#include "Kotoba/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Components/GraphicalComponents.hpp"
 #include "Kotoba/Renderer/Types.hpp"
 #include "Kotoba/Scene/Scene.hpp"

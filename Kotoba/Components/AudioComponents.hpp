@@ -1,8 +1,10 @@
 #pragma once
 #include "Kotoba/Core/Concepts.hpp"
 #include "Kotoba/Audio/Types.hpp"
-#include "Kotoba/ResourceManager/Types.hpp"
+#include "Kotoba/Resources/ResourceManager/Types.hpp"
+
 namespace Kotoba{
+
 
     /*
     *Represents a component that can have a Music resource

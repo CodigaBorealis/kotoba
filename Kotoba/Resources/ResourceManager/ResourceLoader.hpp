@@ -5,11 +5,13 @@
 
 namespace Kotoba{
 
+    class NativeFilesystem;
+    
     class ResourceManager{
 
         public:
 
-        ResourceManager();
+        ResourceManager(NativeFilesystem&);
         ~ResourceManager();
         
         ResourceID loadImage(const std::filesystem::path& file);

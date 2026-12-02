@@ -1,3 +1,4 @@
+#include "Kotoba/Engine.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include "Kotoba/Time/Types.hpp"
 #include <iostream>
@@ -6,17 +7,19 @@ int main(){
 
         try{
 
-        Kotoba::Engine engine{};
+        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{}};
 
+        Kotoba::Engine engine{config};
+        
         engine.globalContext().set("opening_message", std::string{"Hello everynyan\n"});
 
-        auto& resourceManager = engine.resources();
+        auto& resourceSystem = engine.resources();
         
         auto& scene = engine.scene();
 
-        auto textureID = resourceManager.loadTexture("/home/xd/Pictures/wallhaven-dp81rj.png");
-        auto musicID = resourceManager.loadMusic("/home/xd/Downloads/bgm.ogg");
-        auto fontID = resourceManager.loadFont("/home/xd/Downloads/font.ttf");
+        auto textureID = resourceSystem.resources().loadTexture("Pictures/wallhaven-dp81rj.png");
+        auto musicID = resourceSystem.resources().loadMusic("Downloads/bgm.ogg");
+        auto fontID = resourceSystem.resources().loadFont("Downloads/font.ttf");
 
         auto entity = scene.create();
         auto entity2 = scene.create();

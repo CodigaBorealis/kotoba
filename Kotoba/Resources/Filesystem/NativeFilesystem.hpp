@@ -1,4 +1,6 @@
 #pragma once
+#include "Kotoba/Core/ErrorCode.hpp"
+#include "Kotoba/Core/Exception.hpp"
 #include <filesystem>
 #include <optional>
 #include <utility>
@@ -14,7 +16,9 @@ namespace Kotoba{
         constexpr NativeFilesystem(std::filesystem::path virtualRoot)
             :
             virtualRoot(std::move(virtualRoot))
-            {}
+            {
+                if(this->virtualRoot.empty()) throw Kotoba::InitializationException("Project root cannot be empty", ErrorCode::InvalidArgument);
+            }
 
         //Loading
         bool exists(const std::filesystem::path& file) const;//returns true if the given path exists within the virtual root of the project
@@ -30,7 +34,11 @@ namespace Kotoba{
         bool append(const std::filesystem::path& file, std::string_view data);//Appends data to the given file
         bool overwrite(const std::filesystem::path& file, std::string_view data);//Overwrites the file with the given data
 
+        const std::filesystem::path& root() const{
 
+            return virtualRoot;
+        }
+        
         private:
 
         bool safePath(const std::filesystem::path& path) const;//to avoid touching arbitrary files outside the game folder

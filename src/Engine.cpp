@@ -1,11 +1,11 @@
 #include "Kotoba/Engine.hpp"
+#include "Kotoba/Resources/ResourceSubsystem.hpp"
 #include "Kotoba/Time/Time.hpp"
 #include "Kotoba/Components/Components.hpp"
 #include "Kotoba/Audio/AudioPlayer.hpp"
 #include "Kotoba/Input/Input.hpp"
 #include "Kotoba/Renderer/Renderer.hpp"
 #include "Kotoba/Scene/Scene.hpp"
-#include "Kotoba/ResourceManager/ResourceManager.hpp"
 #include "Kotoba/SharedData/SharedData.hpp"
 
 #include <vector>
@@ -17,18 +17,19 @@ namespace Kotoba{
             :
             window(config.windowConfig),
             renderer(window),
-            extractor(resourceManager)
+            resourceSystem(config.projectRoot),
+            extractor(resourceSystem.resources())
             {}
 
-        SharedData sharedData;
         Window window;
-        ResourceManager resourceManager;
-        Scene activeScene;
         Renderer renderer;
-        SceneExtractor extractor;
         AudioPlayer audio;
+        ResourceSubsystem resourceSystem;
+        Scene activeScene;
+        SceneExtractor extractor;
         Input input;
         EventDispatcher events;
+        SharedData sharedData;
         Clock clock;
 
         void render(){
@@ -160,9 +161,9 @@ namespace Kotoba{
         return impl->window;
     }
 
-    ResourceManager& Engine::resources(){
+    ResourceSubsystem& Engine::resources(){
 
-        return impl->resourceManager;
+        return impl->resourceSystem;
     }
 
     Scene& Engine::scene(){

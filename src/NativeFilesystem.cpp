@@ -1,4 +1,4 @@
-#include "Kotoba/Filesystem/NativeFilesystem.hpp"
+#include "Kotoba/Resources/Filesystem/NativeFilesystem.hpp"
 #include <filesystem>
 #include <fstream>
 
@@ -48,7 +48,7 @@ namespace Kotoba{
         if(!resolved || std::filesystem::exists(*resolved)) return false;
 
         std::filesystem::create_directory(resolved->parent_path());
-        
+
         std::ofstream stream{*resolved, std::ios::binary};
 
         if(!stream) return false;

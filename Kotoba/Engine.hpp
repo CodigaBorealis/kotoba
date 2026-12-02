@@ -5,14 +5,16 @@
 #include "Kotoba/Time/Types.hpp"
 namespace Kotoba{
 
-    class ResourceManager;
+    class ResourceSubsystem;
     class Scene;
     class AudioPlayer;
     class EventDispatcher;
     class Clock;
     class SharedData;
+
     struct EngineConfig{
 
+        std::filesystem::path projectRoot{};
         Window::Config windowConfig{};
     };
 
@@ -20,7 +22,7 @@ namespace Kotoba{
 
         public:
 
-        explicit Engine(const EngineConfig& config = {});
+        explicit Engine(const EngineConfig& config);
         ~Engine();
 
         Engine(const Engine&) = delete;
@@ -31,7 +33,7 @@ namespace Kotoba{
         void run(const std::function<void(Seconds dt)>& updateCallback = {}, Seconds updateInterval = Seconds{0});
 
         Window& window();
-        ResourceManager& resources();
+        ResourceSubsystem& resources();
         Scene& scene();
         AudioPlayer& audio();
         Clock& clock();

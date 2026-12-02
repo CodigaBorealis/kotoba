@@ -11,7 +11,7 @@ namespace Kotoba{
 
         explicit Impl(const std::filesystem::path& path){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found : " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
             if(!supportedImageFormat(path.extension().string())) throw ResourceException("Unsuported image format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
@@ -50,7 +50,7 @@ namespace Kotoba{
 
         explicit Impl(const std::filesystem::path& path){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found : " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
             if(!supportedTextureFormat(path.extension().string())) throw ResourceException("Unsuported texture format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
@@ -93,7 +93,7 @@ namespace Kotoba{
         
         explicit Impl(const std::filesystem::path& path){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found : " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
             if(!supportedFontFormat(path.extension().string())) throw ResourceException("Unsuported font format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
@@ -127,7 +127,7 @@ namespace Kotoba{
 
         explicit Impl(const std::filesystem::path& path){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found : " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
             if(!supportedMusicFormat(path.extension().string())) throw ResourceException("Unsuported music format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
@@ -165,7 +165,7 @@ namespace Kotoba{
 
         explicit Impl(const std::filesystem::path& path){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found : " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root:" + path.string(), ErrorCode::ResourceNotFound);
             
             if(!supportedSoundFormat(path.extension().string())) throw ResourceException("Unsuported sound format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
