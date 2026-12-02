@@ -1,6 +1,7 @@
 #include "Kotoba/Components/InputComponents.hpp"
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Input/EventDispatcher.hpp"
+#include "Kotoba/Input/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include <iostream>
 
@@ -43,7 +44,8 @@ int main(){
         Kotoba::InputComponent input{.watchedSignals = {
 
             Kotoba::InputDevice::Keyboard::Button::Space,
-            Kotoba::InputDevice::Mouse::Button::Left
+            Kotoba::InputDevice::Mouse::Button::Left,
+            Kotoba::InputDevice::Mouse::Button::Right
         }};
 
         scene.add<Kotoba::GeometryComponent>(entity, circle);
@@ -68,9 +70,9 @@ int main(){
 
         engine.dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
-        [](){
+        [&scene, &entity](){
 
-            std::cout << "SPACE HAS BEEN PRESSED!\n";
+            scene.destroy(entity);
         });
 
         engine.dispatcher().bind(
@@ -78,6 +80,13 @@ int main(){
         ),
         [](){
             std::cout << "Left mouse clicked!\n";
+        });
+
+        engine.dispatcher().bind(
+        Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
+        ),
+        [](){
+            std::cout << "Right mouse clicked!\n";
         });
 
         engine.run();
