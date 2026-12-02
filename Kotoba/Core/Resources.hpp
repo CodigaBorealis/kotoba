@@ -26,7 +26,7 @@ namespace Kotoba{
     * Returns true if the extension is supported, otherwise false
     */
 
-    template<std::size_t N> bool isSupportedFormat(const std::string& extension, const std::array<std::string_view, N>& supported){
+    template<usize N> bool isSupportedFormat(const std::string& extension, const std::array<std::string_view, N>& supported){
 
         const std::string normalized{Utils::toUpper(extension)};
 

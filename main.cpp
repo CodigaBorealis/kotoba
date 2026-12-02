@@ -1,6 +1,7 @@
 #include "Kotoba/Components/InputComponents.hpp"
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Input/EventDispatcher.hpp"
+#include "Kotoba/Input/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include <iostream>
 
@@ -9,6 +10,8 @@ int main(){
         try{
 
         Kotoba::Engine engine{};
+
+        engine.globalContext().set("opening_message", std::string{"Hello everynyan\n"});
 
         auto& resourceManager = engine.resources();
         
@@ -43,7 +46,8 @@ int main(){
         Kotoba::InputComponent input{.watchedSignals = {
 
             Kotoba::InputDevice::Keyboard::Button::Space,
-            Kotoba::InputDevice::Mouse::Button::Left
+            Kotoba::InputDevice::Mouse::Button::Left,
+            Kotoba::InputDevice::Mouse::Button::Right
         }};
 
         scene.add<Kotoba::GeometryComponent>(entity, circle);
@@ -68,21 +72,34 @@ int main(){
 
         engine.dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
-        [](){
+        [&scene, &entity](){
 
-            std::cout << "SPACE HAS BEEN PRESSED!\n";
+            scene.destroy(entity);
         });
 
         engine.dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
         ),
-        [](){
-            std::cout << "Left mouse clicked!\n";
+        [&engine](){
+
+            const auto* message = engine.globalContext().getPtr<std::string>("opening_message");
+
+            if(!message) return;
+
+            std::cout << *message;
+
         });
 
+        engine.dispatcher().bind(
+        Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
+        ),
+        [](){
+            std::cout << "Right mouse clicked!\n";
+        });
+        
         engine.run();
 
-    }catch(Kotoba::Exception& e){
+    }catch(const Kotoba::Exception& e){
 
         std::cout << e.what();
         std::cout << "CODE:" <<  static_cast<Kotoba::u32>(e.getCode());

@@ -1,6 +1,9 @@
 #pragma once
 #include <type_traits>
 #include <concepts>
+#include <string>
+#include <array>
+#include <vector>
 #include "Kotoba/Core/Types.hpp"
 
 namespace Kotoba{
@@ -62,6 +65,38 @@ namespace Kotoba{
     *Checks whether a type is a valid component type
     *Accepts types explicitly specialized or marked as components through IsComponent
     */
+
+    template<typename T>
+
+    struct IsString : std::false_type {};
+
+    template<typename CharT, typename Traits, typename Allocator>
+
+    struct IsString<std::basic_string<CharT, Traits, Allocator>> : std::bool_constant<CharacterType<CharT>> {};
+
+    template<typename T>
+    
+    concept StringType = IsString<std::remove_cvref_t<T>>::value;
+
+    template<typename T>
+
+    struct IsSupportedContainer : std::false_type {};
+
+    template<typename T, std::size_t N>
+
+    struct IsSupportedContainer<std::array<T, N>> : std::bool_constant<Numerical<T> || CharacterType<T>> {};
+
+    template<typename T, typename Allocator>
+
+    struct IsSupportedContainer<std::vector<T, Allocator>> : std::bool_constant<Numerical<T> || CharacterType<T>> {};
+
+    template<typename T>
+
+    concept ContainerType = IsSupportedContainer<std::remove_cvref_t<T>>::value;
+
+    template<typename T>
+    
+    concept PrimitiveData = Numerical<T> || CharacterType<T> || StringType<T> || ContainerType<T>;
 
     template<typename T>
 

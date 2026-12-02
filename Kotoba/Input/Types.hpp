@@ -164,15 +164,15 @@ namespace Kotoba{
 
         struct InputSignalHash{
 
-            std::size_t operator()(const InputDevice::InputSignal& sig) const noexcept{
+            usize operator()(const InputDevice::InputSignal& sig) const noexcept{
 
-                return std::visit([](auto v) -> std::size_t{
+                return std::visit([](auto v) -> usize{
 
                 using T = decltype(v);
 
-                const auto raw = static_cast<std::size_t>(v);
+                const auto raw = static_cast<usize>(v);
 
-                const std::size_t tag = std::is_same_v<T, InputDevice::Mouse::Button> ? 1 : 2;
+                const usize tag = std::is_same_v<T, InputDevice::Mouse::Button> ? 1 : 2;
 
                 return (raw * 1315423911u) ^ (tag + 0x9e3779b9u + (raw << 6) + (raw >> 2));
 

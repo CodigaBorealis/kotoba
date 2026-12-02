@@ -11,7 +11,7 @@ namespace Kotoba{
     class AudioPlayer;
     class EventDispatcher;
     class Clock;
-    
+    class SharedData;
     struct EngineConfig{
 
         Window::Config windowConfig{};
@@ -37,6 +37,7 @@ namespace Kotoba{
         AudioPlayer& audio();
         Clock& clock();
         EventDispatcher& dispatcher();
+        SharedData& globalContext();
         
         private:
 
