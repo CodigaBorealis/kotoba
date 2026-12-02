@@ -26,6 +26,7 @@ namespace Kotoba{
     //General-purpose types
     using usize = std::size_t;
     using isize = std::ptrdiff_t;
+    
     struct Color{
 
         constexpr Color() = default;

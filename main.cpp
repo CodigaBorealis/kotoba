@@ -11,6 +11,8 @@ int main(){
 
         Kotoba::Engine engine{};
 
+        engine.globalContext().set("opening_message", std::string{"Hello everynyan\n"});
+
         auto& resourceManager = engine.resources();
         
         auto& scene = engine.scene();
@@ -78,8 +80,14 @@ int main(){
         engine.dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
         ),
-        [](){
-            std::cout << "Left mouse clicked!\n";
+        [&engine](){
+
+            const auto* message = engine.globalContext().getPtr<std::string>("opening_message");
+
+            if(!message) return;
+
+            std::cout << *message;
+
         });
 
         engine.dispatcher().bind(
@@ -88,10 +96,10 @@ int main(){
         [](){
             std::cout << "Right mouse clicked!\n";
         });
-
+        
         engine.run();
 
-    }catch(Kotoba::Exception& e){
+    }catch(const Kotoba::Exception& e){
 
         std::cout << e.what();
         std::cout << "CODE:" <<  static_cast<Kotoba::u32>(e.getCode());

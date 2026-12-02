@@ -10,6 +10,8 @@
 #include "Kotoba/Scene/Scene.hpp"
 #include "Kotoba/ResourceManager/ResourceManager.hpp"
 #include "Kotoba/Input/Input.hpp"
+#include "Kotoba/SharedData/SharedData.hpp"
+
 #include <vector>
 namespace Kotoba{
 //Should order this better eventually
@@ -22,6 +24,7 @@ namespace Kotoba{
             extractor(resourceManager)
             {}
 
+        SharedData sharedData;
         Window window;
         ResourceManager resourceManager;
         Scene activeScene;
@@ -173,5 +176,10 @@ namespace Kotoba{
     EventDispatcher& Engine::dispatcher(){
 
         return impl->events;
+    }
+
+    SharedData& Engine::globalContext(){
+
+        return impl->sharedData;
     }
 }   
