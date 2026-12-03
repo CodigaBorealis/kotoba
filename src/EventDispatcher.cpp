@@ -23,17 +23,27 @@ namespace Kotoba{
         {}
     
     EventDispatcher::~EventDispatcher() = default;
-    
+    /**
+    - Registers a new condition and action binding.
+    - @param condition Predicate evaluated against incoming input events.
+    - @param action Callback invoked when condition returns true.
+    */
     void EventDispatcher::bind(Condition condition, Action action){
 
         impl->bindings.push_back({std::move(condition), std::move(action)});
     }
-
+    /**
+    - Enqueues a single input event for later dispatch.
+    - @param event Input event to append to the queue.
+    */
     void EventDispatcher::submit(InputDevice::Event event){
 
         impl->queue.push_back(std::move(event));    
     }   
-
+    /**
+    - Enqueues multiple input events for later dispatch.
+    - @param events Vector of input events to move into the queue.
+    */
     void EventDispatcher::submitBatch(std::vector<InputDevice::Event> events){
 
         if(events.empty()) return;
@@ -41,7 +51,10 @@ namespace Kotoba{
         impl->queue.insert(impl->queue.end(), std::make_move_iterator(events.begin()), std::make_move_iterator(events.end()));
 
     }
-
+    /**
+    - Swaps out and processes all queued input events against registered
+    - bindings.
+    */
     void EventDispatcher::dispatch(){
 
         std::vector<InputDevice::Event> events{};

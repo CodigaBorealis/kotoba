@@ -4,7 +4,13 @@
 #include "Kotoba/Components/GraphicalComponents.hpp"
 
 namespace Kotoba{
-
+    /**
+    - Scans entities in a scene and builds draw commands from their
+    - transform, color, geometry, texture, style, and text components.
+    - @param scene Pointer to the Scene to inspect for graphical components.
+    - @return Vector of DrawCommand objects collected from entities with at
+    - least one graphical component.
+    */
     std::vector<DrawCommand> RenderExtractor::collectDrawCommands(Scene* scene){
         
         std::vector<DrawCommand> result{};

@@ -24,6 +24,13 @@ namespace Kotoba{
         using Resource = std::variant<std::shared_ptr<Image>, std::shared_ptr<Texture>, std::shared_ptr<Font>, std::shared_ptr<Music>, std::shared_ptr<Sound>>;
 
         //This implementation may cause memory leaks on the long run if the scenes referencing the resources arent properly destroyed
+        /**
+        - Retrieves a typed shared pointer to a loaded resource by ID.
+        - @tparam T Expected resource type stored in the Resource variant.
+        - @param id Identifier of the resource to retrieve.
+        - @return Shared pointer to T if found, or nullptr if id is not present.
+        - @throws ResourceException If id exists but holds a different resource type.
+        */
         template<typename T>
                 
         std::shared_ptr<T> get(ResourceID id) const{
@@ -36,7 +43,15 @@ namespace Kotoba{
                     
             throw ResourceException("This id belongs to a resource of a different type: " + std::to_string(id), ErrorCode::ResourceBadRequest);
         }
-
+        /**
+        - Resolves a file path inside the project root, constructs a resource
+        - of type T, registers it under a new ResourceID, and records the file.
+        - @tparam T Resource type to instantiate from the resolved path.
+        - @param file Path to the resource file.
+        - @return Newly assigned ResourceID for the loaded resource.
+        - @throws ResourceException If the path is outside the project root or
+        - the file has already been loaded for type T.
+        */
         template<typename T>
 
         ResourceID loadResource(const std::filesystem::path& file){

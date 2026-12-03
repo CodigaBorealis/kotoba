@@ -2,10 +2,15 @@
 #include "Kotoba/Components/AudioComponents.hpp"
 #include "Kotoba/Systems/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
-#include <iostream>
 
 namespace Kotoba{
-
+    /**
+    - Scans entities in a scene and builds audio commands from their
+    - audio source and playback/parameter components.
+    - @param scene Pointer to the Scene to inspect for audio entities.
+    - @return Vector of AudioCommand objects collected from entities with at
+    - least one audio or playback component.
+    */
     std::vector<AudioCommand> AudioExtractor::collectAudioCommands(Scene* scene){
         
         std::vector<AudioCommand> result{};

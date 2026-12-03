@@ -124,7 +124,12 @@ namespace Kotoba{
         InputDevice::Keyboard::Button::RightSuper,
         InputDevice::Keyboard::Button::KeyboardMenu
     };
-
+    /**
+    - Converts a Kotoba mouse button enum value to the corresponding Raylib
+    - MouseButton value.
+    - @param button Kotoba mouse button to convert.
+    - @return Equivalent Raylib MouseButton, defaulting to MOUSE_BUTTON_LEFT.
+    */
     constexpr ::MouseButton toRaylib(InputDevice::Mouse::Button button){
 
         switch (button){
@@ -140,7 +145,12 @@ namespace Kotoba{
 
             return MOUSE_BUTTON_LEFT;
         }
-
+    /**
+    - Converts a Kotoba keyboard button enum value to the corresponding Raylib
+    - KeyboardKey value.
+    - @param button Kotoba keyboard button to convert.
+    - @return Equivalent Raylib KeyboardKey, or KEY_NULL if unmatched.
+    */
     constexpr ::KeyboardKey toRaylib(InputDevice::Keyboard::Button button){
 
         switch(button){
@@ -262,7 +272,10 @@ namespace Kotoba{
 
         return KEY_NULL;
     }
-
+    /**
+    - Polls mouse and keyboard states, updates button trackers, and records
+    - active or clicked input events for the current frame.
+    */
     void Input::update(){
 
         frameEvents.clear();
@@ -306,12 +319,20 @@ namespace Kotoba{
             }
         }
     }
-
+    /**
+    - Returns the most recently cached input event.
+    - @return Const reference to the current InputDevice::Event.
+    */
     const InputDevice::Event& Input::getEvent(){
 
         return currentEvent;
     }
-
+    /**
+    - Checks whether the specified mouse or keyboard signal was pressed this
+    - frame.
+    - @param inputQuery Input signal identifying a mouse or keyboard button.
+    - @return True if pressed on the current frame, false otherwise.
+    */
     bool Input::isPressed(const InputDevice::InputSignal& inputQuery){
 
         return std::visit([](auto button) -> bool{
@@ -335,7 +356,12 @@ namespace Kotoba{
         }, inputQuery);
 
     }
-
+    /**
+    - Checks whether the specified mouse or keyboard signal is currently held
+    - down.
+    - @param inputQuery Input signal identifying a mouse or keyboard button.
+    - @return True if held down, false otherwise.
+    */
     bool Input::isDown(const InputDevice::InputSignal& inputQuery){
 
         return std::visit([](auto button) -> bool{
@@ -359,7 +385,11 @@ namespace Kotoba{
         }, inputQuery);
 
     }
-
+    /**
+    - Checks whether the specified mouse or keyboard signal is currently up.
+    - @param inputQuery Input signal identifying a mouse or keyboard button.
+    - @return True if up, false otherwise.
+    */
     bool Input::isUp(const InputDevice::InputSignal& inputQuery){
 
         return std::visit([](auto button) -> bool{
@@ -382,7 +412,12 @@ namespace Kotoba{
 
         }, inputQuery);
     }
-
+    /**
+    - Checks whether the specified mouse or keyboard signal was released this
+    - frame.
+    - @param inputQuery Input signal identifying a mouse or keyboard button.
+    - @return True if released on the current frame, false otherwise.
+    */
     bool Input::isReleased(const InputDevice::InputSignal& inputQuery){
 
         return std::visit([](auto button) -> bool{

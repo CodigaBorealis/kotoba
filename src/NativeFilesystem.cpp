@@ -3,7 +3,12 @@
 #include <fstream>
 
 namespace Kotoba{
-
+    /**
+    - Checks whether a path resolves inside the virtual root directory.
+    - @param path File or directory path to validate.
+    - @return True if the resolved path stays within virtualRoot, false
+    - otherwise.
+    */
     bool NativeFilesystem::safePath(const std::filesystem::path& path) const{
 
         if(path.empty()) return false;
@@ -22,14 +27,24 @@ namespace Kotoba{
 
         return true;
     }
-
+    /**
+    - Checks whether a valid path within the virtual root exists on disk.
+    - @param file Path to check for existence.
+    - @return True if the path is safe and exists, false otherwise.
+    */
     bool NativeFilesystem::exists(const std::filesystem::path& file) const{
         
         auto resolved{resolve(file)};
 
         return resolved && std::filesystem::exists(*resolved);
     }
-
+    /**
+    - Resolves a path against the virtual root if it passes path safety
+    - checks.
+    - @param file Relative or absolute path to resolve.
+    - @return Canonicalized path inside virtualRoot, or std::nullopt if
+    - unsafe.
+    */
     std::optional<std::filesystem::path> NativeFilesystem::resolve(const std::filesystem::path& file) const{
 
         if(!safePath(file)) return std::nullopt;
@@ -39,8 +54,16 @@ namespace Kotoba{
         auto resolved{std::filesystem::weakly_canonical(file.is_absolute() ? file : root / file)};
 
         return resolved;
-    }
-
+    }   
+    /**
+    - Creates a new file inside the virtual root and writes initial
+    - contents to it.
+    - @param location Target file path relative to or inside virtualRoot.
+    - @param contents Initial data written to the file.
+    - @return True if the file was created and written successfully, false
+    - otherwise.
+    - @note Fails if the path is unsafe or the target already exists.
+    */
     bool NativeFilesystem::create(const std::filesystem::path& location, std::string_view contents){
         
         auto resolved{resolve(location)};
@@ -57,7 +80,13 @@ namespace Kotoba{
 
         return stream.good();
     }
-
+    /**
+    - Copies a regular file within the virtual root into a destination
+    - directory within the virtual root.
+    - @param source Path to the source file.
+    - @param destinationDirectory Path to the target directory.
+    - @return True if copied successfully, false otherwise.
+    */
     bool NativeFilesystem::copy(const std::filesystem::path& source, const std::filesystem::path& destinationDirectory){
 
         auto resolvedSource{resolve(source)};
@@ -75,7 +104,13 @@ namespace Kotoba{
 
         return std::filesystem::copy_file(*resolvedSource, target);
     }
-
+    /**
+    - Moves a regular file within the virtual root to a destination
+    - directory within the virtual root.
+    - @param source Path to the source file.
+    - @param destinationDirectory Path to the target directory.
+    - @return True if moved successfully, false otherwise.
+    */
     bool NativeFilesystem::move(const std::filesystem::path& source, const std::filesystem::path& destinationDirectory){
 
         auto resolvedSource{resolve(source)};
@@ -95,7 +130,12 @@ namespace Kotoba{
 
         return true;
     }
-
+    /**
+    - Removes a file or empty entry inside the virtual root.
+    - @param source Path to the target entry to remove.
+    - @return True if removed successfully, false otherwise.
+    - @note Refuses to remove the virtual root directory itself.
+    */
     bool NativeFilesystem::remove(const std::filesystem::path& source){
 
         auto resolvedSource{resolve(source)};
@@ -106,7 +146,12 @@ namespace Kotoba{
 
         return std::filesystem::remove(*resolvedSource);
     }
-
+    /**
+    - Appends data to an existing file inside the virtual root.
+    - @param file Path to the existing target file.
+    - @param data Bytes to append to the end of the file.
+    - @return True if appended successfully, false otherwise.
+    */
     bool NativeFilesystem::append(const std::filesystem::path& file, std::string_view data){
 
         auto resolved{resolve(file)};
@@ -121,7 +166,12 @@ namespace Kotoba{
 
         return stream.good();
     }
-
+    /**
+    - Overwrites the contents of an existing file inside the virtual root.
+    - @param file Path to the existing target file.
+    - @param data New data to write into the file.
+    - @return True if overwritten successfully, false otherwise.
+    */
     bool NativeFilesystem::overwrite(const std::filesystem::path& file, std::string_view data){
 
         auto resolved{resolve(file)};
