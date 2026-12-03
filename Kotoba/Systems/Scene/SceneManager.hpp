@@ -1,7 +1,7 @@
 #pragma once
 #include "Kotoba/Systems/Scene/Scene.hpp"
+#include "Kotoba/Systems/Scene/Diffchecker.hpp"
 #include <unordered_map>
-#include <memory>
 
 namespace Kotoba{
 
@@ -30,6 +30,7 @@ namespace Kotoba{
 
         private:
 
+        Diffchecker diffChecker;
         ResourceManager& resources;
         Scene* current;
         std::unordered_map<std::string, Scene> storage{};

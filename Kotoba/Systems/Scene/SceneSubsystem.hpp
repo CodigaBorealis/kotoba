@@ -3,7 +3,6 @@
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Scene/SceneManager.hpp"
-#include <string_view>
 
 namespace Kotoba{
 
@@ -31,6 +30,7 @@ namespace Kotoba{
 
         private:
 
+        std::string currentSceneName{};
         SceneManager manager;
     };
 }

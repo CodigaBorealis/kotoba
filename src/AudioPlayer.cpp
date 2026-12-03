@@ -18,13 +18,13 @@ namespace Kotoba{
     };
 
     AudioPlayer::AudioPlayer()
-    :
-    impl(std::make_unique<Impl>())
-    {
+        :
+        impl(std::make_unique<Impl>())
+        {
 
         ::InitAudioDevice();
         
-    }
+        }
     
     AudioPlayer::~AudioPlayer(){
 

@@ -2,6 +2,8 @@
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Resources/ResourceManager/ResourceLoader.hpp"
+#include "Kotoba/Systems/Resources/ResourceManager/Types.hpp"
+#include <unordered_set>
 
 namespace Kotoba{
 
@@ -24,12 +26,19 @@ namespace Kotoba{
     void SceneManager::activate(const std::string& name){
 
         auto& newScene = get(name);
-
+        
         if(current == &newScene) return;
+
+        std::unordered_set<ResourceID> diff = diffChecker.getDiff(current, &newScene);
 
         deactivateCurrentScene();
 
         current = &newScene;
+
+        for(auto id : diff){
+
+            resources.unload(id);
+        }
     }
 
     void SceneManager::erase(const std::string& name){

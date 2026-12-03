@@ -23,6 +23,7 @@ namespace Kotoba{
 
         using Resource = std::variant<std::shared_ptr<Image>, std::shared_ptr<Texture>, std::shared_ptr<Font>, std::shared_ptr<Music>, std::shared_ptr<Sound>>;
 
+        //This implementation may cause memory leaks on the long run if the scenes referencing the resources arent properly destroyed
         template<typename T>
                 
         std::shared_ptr<T> get(ResourceID id) const{

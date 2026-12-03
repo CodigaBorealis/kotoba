@@ -76,6 +76,7 @@ int main(){
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&engine](){
 
+            std::cout << "SWAPING\n";
             engine.scene().swap("second");
         });
 
@@ -101,7 +102,7 @@ int main(){
         
         engine.run([&engine](Kotoba::Seconds){
 
-            std::cout << "application has been running for: " << engine.time().clock().unscaledElapsedTime() << " seconds\n";
+            //std::cout << "application has been running for: " << engine.time().clock().unscaledElapsedTime() << " seconds\n";
 
         }, Kotoba::Seconds{1}, 10);
 
