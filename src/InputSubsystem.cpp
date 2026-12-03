@@ -3,7 +3,11 @@
 #include "Kotoba/Systems/Scene/Scene.hpp"
 
 namespace Kotoba{
-
+    /**
+    - Polls hardware input, gathers queued and watched signal events from
+    - entities in the active scene, and dispatches them to bound actions.
+    - @param scene Pointer to the active Scene to inspect for input components.
+    */
     void InputSubsystem::update(Scene* scene){
 
         if(!scene) return;

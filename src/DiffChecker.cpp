@@ -3,7 +3,6 @@
 #include "Kotoba/Components/GraphicalComponents.hpp"
 #include "Kotoba/Systems/Resources/ResourceManager/Types.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
-#include <raylib.h>
 #include <unordered_set>
 
 namespace Kotoba{

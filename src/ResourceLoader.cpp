@@ -89,7 +89,12 @@ namespace Kotoba{
         {}
 
     ResourceManager::~ResourceManager() = default;   
-    
+    /**
+    - Loads an Image resource from the specified file path.
+    - @param file Path to the image file.
+    - @return ResourceID assigned to the loaded Image.
+    - @throws ResourceException If the path is invalid or already loaded.
+    */
     ResourceID ResourceManager::loadImage(const std::filesystem::path& file){
 
         //Someone else manages actually veryfing that the paths are valid
@@ -97,7 +102,12 @@ namespace Kotoba{
 
         return impl->loadResource<Image>(file);
     }
-
+    /**
+    - Loads a Texture resource from the specified file path.
+    - @param file Path to the texture file.
+    - @return ResourceID assigned to the loaded Texture.
+    - @throws ResourceException If the path is invalid or already loaded.
+    */
     ResourceID ResourceManager::loadTexture(const std::filesystem::path& file){
 
         //Someone else manages actually veryfing that the paths are valid
@@ -106,7 +116,12 @@ namespace Kotoba{
         return impl->loadResource<Texture>(file);
 
     }
-
+    /**
+    - Loads a Font resource from the specified file path.
+    - @param file Path to the font file.
+    - @return ResourceID assigned to the loaded Font.
+    - @throws ResourceException If the path is invalid or already loaded.
+    */
     ResourceID ResourceManager::loadFont(const std::filesystem::path& file){
         //Someone else manages actually veryfing that the paths are valid
         //Assume they are
@@ -114,7 +129,12 @@ namespace Kotoba{
         return impl->loadResource<Font>(file);
 
     }
-
+    /**
+    - Loads a Music resource from the specified file path.
+    - @param file Path to the music file.
+    - @return ResourceID assigned to the loaded Music stream.
+    - @throws ResourceException If the path is invalid or already loaded.
+    */
     ResourceID ResourceManager::loadMusic(const std::filesystem::path& file){
         //Someone else manages actually veryfing that the paths are valid
         //Assume they are
@@ -122,7 +142,12 @@ namespace Kotoba{
         return impl->loadResource<Music>(file);
 
     }
-
+    /**
+    - Loads a Sound resource from the specified file path.
+    - @param file Path to the sound file.
+    - @return ResourceID assigned to the loaded Sound.
+    - @throws ResourceException If the path is invalid or already loaded.
+    */
     ResourceID ResourceManager::loadSound(const std::filesystem::path& file){
         //Someone else manages actually veryfing that the paths are valid
         //Assume they are
@@ -130,32 +155,62 @@ namespace Kotoba{
         return impl->loadResource<Sound>(file);
 
     }
-
+    /**
+    - Retrieves a loaded Image by its ResourceID.
+    - @param id Identifier of the Image resource.
+    - @return Shared pointer to the Image, or nullptr if not found.
+    - @throws ResourceException If id belongs to a different resource type.
+    */
     std::shared_ptr<Image> ResourceManager::getImage(ResourceID id) const{
 
         return impl->get<Image>(id);
     }
-
+    /**
+    - Retrieves a loaded Texture by its ResourceID.
+    - @param id Identifier of the Texture resource.
+    - @return Shared pointer to the Texture, or nullptr if not found.
+    - @throws ResourceException If id belongs to a different resource type.
+    */
     std::shared_ptr<Texture> ResourceManager::getTexture(ResourceID id) const{
 
         return impl->get<Texture>(id);
     }
-
+    /**
+    - Retrieves a loaded Font by its ResourceID.
+    - @param id Identifier of the Font resource.
+    - @return Shared pointer to the Font, or nullptr if not found.
+    - @throws ResourceException If id belongs to a different resource type.
+    */
     std::shared_ptr<Font> ResourceManager::getFont(ResourceID id) const{
 
         return impl->get<Font>(id);
     }
-
+    /**
+    - Retrieves a loaded Music stream by its ResourceID.
+    - @param id Identifier of the Music resource.
+    - @return Shared pointer to the Music stream, or nullptr if not found.
+    - @throws ResourceException If id belongs to a different resource type.
+    */
     std::shared_ptr<Music> ResourceManager::getMusic(ResourceID id) const{
 
         return impl->get<Music>(id);
     }
-
+    /**
+    - Retrieves a loaded Sound by its ResourceID.
+    - @param id Identifier of the Sound resource.
+    - @return Shared pointer to the Sound, or nullptr if not found.
+    - @throws ResourceException If id belongs to a different resource type.
+    */
     std::shared_ptr<Sound> ResourceManager::getSound(ResourceID id) const{
 
         return impl->get<Sound>(id);
     }
-
+    /**
+    - Unloads a resource by ID and allows its source file to be loaded
+    - again for that type.
+    - @param id Identifier of the resource to unload.
+    - @return True if the resource existed and was removed, false otherwise.
+    */
     bool ResourceManager::unload(ResourceID id){
 
         auto it = impl->resources.find(id);
@@ -176,7 +231,11 @@ namespace Kotoba{
 
         return true;
     }
-
+    /**
+    - Checks whether a resource with the given ID is currently loaded.
+    - @param id Identifier of the resource to check.
+    - @return True if present in the manager, false otherwise.
+    */
     bool ResourceManager::contains(ResourceID id){
 
         return impl->resources.contains(id);

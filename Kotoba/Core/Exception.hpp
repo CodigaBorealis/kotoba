@@ -101,4 +101,11 @@ namespace Kotoba{
 
         using Exception::Exception;
     };
+
+    class IOException : public Exception{
+
+        public:
+
+        using Exception::Exception;
+    };
 }

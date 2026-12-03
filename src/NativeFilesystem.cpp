@@ -70,7 +70,7 @@ namespace Kotoba{
 
         if(!resolved || std::filesystem::exists(*resolved)) return false;
 
-        std::filesystem::create_directory(resolved->parent_path());
+        std::filesystem::create_directories(resolved->parent_path());
 
         std::ofstream stream{*resolved, std::ios::binary};
 
