@@ -2,7 +2,8 @@
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Math/Vec.hpp"
-#include "Kotoba/Renderer/Types.hpp"
+#include "Kotoba/Systems/Presentation/Renderer/Types.hpp"
+#include "Kotoba/Systems/Resources/ResourceManager/Types.hpp"
 #include <string>
 #include <variant>
 

@@ -1,5 +1,5 @@
 #pragma once
-#include "Kotoba/Input/Types.hpp"
+#include "Kotoba/Systems/Input/Types.hpp"
 #include <vector>
 
 namespace Kotoba{

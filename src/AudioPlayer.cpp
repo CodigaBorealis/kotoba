@@ -1,5 +1,5 @@
-#include "Kotoba/Audio/AudioPlayer.hpp"
-#include "Kotoba/Audio/Types.hpp"
+#include "Kotoba/Systems/Audio/AudioPlayer.hpp"
+#include "Kotoba/Systems/Audio/Types.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Exception.hpp"

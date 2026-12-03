@@ -1,4 +1,4 @@
-#include "Kotoba/Window/Window.hpp"
+#include "Kotoba/Systems/Window/Window.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Resources.hpp"

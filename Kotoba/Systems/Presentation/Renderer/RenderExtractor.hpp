@@ -1,7 +1,4 @@
 #pragma once
-
-#include "Kotoba/Audio/Types.hpp"
-#include "Kotoba/Input/Types.hpp"
 #include "Types.hpp"
 #include <vector>
 
@@ -11,18 +8,16 @@ namespace Kotoba{
 
     class Scene;
 
-    class SceneExtractor{
+    class RenderExtractor{
 
         public:
-
-        constexpr SceneExtractor(ResourceManager& resources)
+        
+        constexpr RenderExtractor(ResourceManager& resources)
             :
             resources(resources)
             {}
 
         std::vector<DrawCommand> collectDrawCommands(Scene& scene);//Extracts rendering data from the entities inside a scene
-        std::vector<AudioCommand> collectAudioCommands(Scene& scene);
-        std::vector<InputDevice::Event> collectInputCommands(Scene& scene);
         
         private:
         

@@ -2,8 +2,8 @@
 #include <memory>
 #include <string>
 #include <filesystem>
-#include "../Math/Vec.hpp"
-#include "../Core/Types.hpp"
+#include "Kotoba/Math/Vec.hpp"
+#include "Kotoba/Core/Types.hpp"
 
 namespace Kotoba{
    /*

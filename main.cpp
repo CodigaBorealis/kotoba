@@ -1,6 +1,4 @@
-#include "Kotoba/Engine.hpp"
 #include "Kotoba/Kotoba.hpp"
-#include "Kotoba/Time/Types.hpp"
 #include <iostream>
 
 int main(){
@@ -70,14 +68,14 @@ int main(){
         scene.add<Kotoba::TransformComponent>(entity5, transform);
         scene.add<Kotoba::InputComponent>(entity5, input);
 
-        engine.dispatcher().bind(
+        engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&scene, &entity](){
 
             scene.destroy(entity);
         });
 
-        engine.dispatcher().bind(
+        engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
         ),
         [&engine](){
@@ -90,19 +88,18 @@ int main(){
 
         });
 
-        engine.dispatcher().bind(
+        engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
         ),
         [](){
             std::cout << "Right mouse clicked!\n";
         });
         
-        Kotoba::Milliseconds time{1000};
         engine.run([&engine](Kotoba::Seconds){
 
-            std::cout << "application has been running for: " << engine.clock().elapsedTime() << " seconds\n";
+            std::cout << "application has been running for: " << engine.time().clock().unscaledElapsedTime() << " seconds\n";
 
-        }, Kotoba::Seconds{1});
+        }, Kotoba::Seconds{1}, 10);
 
     }catch(const Kotoba::Exception& e){
 

@@ -23,13 +23,18 @@ add_executable(Kotoba
     src/WindowRenderer.cpp
     src/Rect.cpp
     src/Vec.cpp
-    src/SceneExtractor.cpp
+    src/RenderExtractor.cpp
+    src/AudioExtractor.cpp
     src/AudioPlayer.cpp
     src/ResourceLoader.cpp
     src/Engine.cpp
     src/Clock.cpp
     src/EventDispatcher.cpp
     src/NativeFilesystem.cpp
+    src/PresentationSubsystem.cpp
+    src/AudioSubsystem.cpp
+    src/InputSubsystem.cpp
+    src/TimeSubsystem.cpp
     main.cpp
 )
 

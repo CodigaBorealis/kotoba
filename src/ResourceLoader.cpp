@@ -1,10 +1,8 @@
-#include "Kotoba/Resources/ResourceManager/ResourceLoader.hpp"
+#include "Kotoba/Systems/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
-#include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Resources/Filesystem/NativeFilesystem.hpp"
+#include "Kotoba/Systems/Resources/Filesystem/NativeFilesystem.hpp"
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <typeindex>
 #include <unordered_map>
