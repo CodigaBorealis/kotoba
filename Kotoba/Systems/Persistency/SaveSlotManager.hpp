@@ -7,15 +7,17 @@
 namespace Kotoba{
 
     class NativeFilesystem;
+    class TimeInfo;
 
     class SaveSlotManager{
 
         public:
 
-        explicit SaveSlotManager(NativeFilesystem& filesystem, GlobalVariableCodec codec)
+        explicit SaveSlotManager(NativeFilesystem& filesystem, GlobalVariableCodec codec, TimeInfo& systemClock)
             :
             filesystem(filesystem),
-            codec(std::move(codec))
+            codec(std::move(codec)),
+            systemClock(systemClock)
             {}
 
         bool saveSlot(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, const SharedData&globalEntries);
@@ -32,6 +34,7 @@ namespace Kotoba{
 
         NativeFilesystem& filesystem;
         GlobalVariableCodec codec{};
+        TimeInfo& systemClock;
     };
 
 }

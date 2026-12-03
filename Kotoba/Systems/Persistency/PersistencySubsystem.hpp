@@ -10,12 +10,13 @@
 namespace Kotoba{
 
     class NativeFilesystem;
+    class TimeInfo;
 
     class PersistencySubsystem{
 
         public:
 
-        explicit PersistencySubsystem(NativeFilesystem& filesystem)
+        explicit PersistencySubsystem(NativeFilesystem& filesystem, TimeInfo& systemClock)
             :
             saveManager(filesystem, codec)
             {}

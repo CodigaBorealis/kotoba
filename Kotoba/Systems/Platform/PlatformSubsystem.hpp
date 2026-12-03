@@ -10,18 +10,18 @@ namespace Kotoba{
 
         public:
 
-        const SystemInfo& system() const{
+        SystemInfo& system(){
 
             return systemInfo;
         }
 
-        const TimeInfo& systemClock() const{
+        TimeInfo& systemClock(){
             
             return TimeInfo;
 
         }
 
-        const EnvInfo& env() const{
+        EnvInfo& env(){
 
             return envInfo;
         }

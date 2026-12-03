@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 
-namespace{
+namespace Kotoba{
 
     class EnvInfo{
 
@@ -14,7 +14,7 @@ namespace{
         std::string applicationConfigDirectory() const;
         std::string temporaryDirectory() const;
         std::string executableDirectory() const;
-        std::string getEnvironmentVariable() const;
+        std::string getEnvironmentVariable(std::string_view) const;
         private:
 
     };
