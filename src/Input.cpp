@@ -1,7 +1,7 @@
-#include "Kotoba/Input/Input.hpp"
+#include "Kotoba/Systems/Input/Input.hpp"
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Core/Raylib.hpp"
-#include "Kotoba/Input/Types.hpp"
+#include "Kotoba/Systems/Input/Types.hpp"
 #include <raylib.h>
 namespace Kotoba{
     

@@ -5,7 +5,7 @@ namespace Kotoba{
     class Clock{
 
         public:
-
+        
         Seconds deltaTime() const;
         Seconds elapsedTime() const;
         Seconds unscaledDeltaTime() const;
@@ -15,7 +15,7 @@ namespace Kotoba{
 
         private:
 
-        friend class Engine;
+        friend class TimeSubsystem;
         
         void tick();
 

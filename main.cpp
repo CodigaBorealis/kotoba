@@ -1,22 +1,23 @@
 #include "Kotoba/Kotoba.hpp"
-#include "Kotoba/Time/Types.hpp"
 #include <iostream>
 
 int main(){
 
         try{
 
-        Kotoba::Engine engine{};
+        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{}};
 
+        Kotoba::Engine engine{config};
+        
         engine.globalContext().set("opening_message", std::string{"Hello everynyan\n"});
 
-        auto& resourceManager = engine.resources();
+        auto& resourceSystem = engine.resources();
         
         auto& scene = engine.scene();
 
-        auto textureID = resourceManager.loadTexture("/home/xd/Pictures/wallhaven-dp81rj.png");
-        auto musicID = resourceManager.loadMusic("/home/xd/Downloads/bgm.ogg");
-        auto fontID = resourceManager.loadFont("/home/xd/Downloads/font.ttf");
+        auto textureID = resourceSystem.resources().loadTexture("Pictures/wallhaven-dp81rj.png");
+        auto musicID = resourceSystem.resources().loadMusic("Downloads/bgm.ogg");
+        auto fontID = resourceSystem.resources().loadFont("Downloads/font.ttf");
 
         auto entity = scene.create();
         auto entity2 = scene.create();
@@ -67,14 +68,14 @@ int main(){
         scene.add<Kotoba::TransformComponent>(entity5, transform);
         scene.add<Kotoba::InputComponent>(entity5, input);
 
-        engine.dispatcher().bind(
+        engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&scene, &entity](){
 
             scene.destroy(entity);
         });
 
-        engine.dispatcher().bind(
+        engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
         ),
         [&engine](){
@@ -87,19 +88,18 @@ int main(){
 
         });
 
-        engine.dispatcher().bind(
+        engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
         ),
         [](){
             std::cout << "Right mouse clicked!\n";
         });
         
-        Kotoba::Milliseconds time{1000};
         engine.run([&engine](Kotoba::Seconds){
 
-            std::cout << "application has been running for: " << engine.clock().elapsedTime() << " seconds\n";
+            std::cout << "application has been running for: " << engine.time().clock().unscaledElapsedTime() << " seconds\n";
 
-        }, Kotoba::Seconds{1});
+        }, Kotoba::Seconds{1}, 10);
 
     }catch(const Kotoba::Exception& e){
 

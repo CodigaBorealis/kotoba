@@ -1,4 +1,4 @@
 #pragma once
 #include "WindowRenderer.hpp"
-#include "SceneExtractor.hpp"
+#include "RenderExtractor.hpp"
 #include "Types.hpp"

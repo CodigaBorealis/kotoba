@@ -1,5 +1,5 @@
-#include "Kotoba/Input/EventDispatcher.hpp"
-#include "Kotoba/Input/Types.hpp"
+#include "Kotoba/Systems/Input/EventDispatcher.hpp"
+#include "Kotoba/Systems/Input/Types.hpp"
 #include <vector>
 
 namespace Kotoba{

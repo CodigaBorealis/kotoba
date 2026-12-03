@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Kotoba/Audio/Types.hpp"
+#include "Kotoba/Systems/Audio/Types.hpp"
 #include <memory>
 #include <vector>
 namespace Kotoba{

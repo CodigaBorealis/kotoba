@@ -1,126 +1,35 @@
-#include "Kotoba/Engine.hpp"
-#include "Kotoba/Time/Time.hpp"
-#include "Kotoba/Components/Components.hpp"
-#include "Kotoba/Audio/AudioPlayer.hpp"
-#include "Kotoba/Input/Input.hpp"
-#include "Kotoba/Renderer/Renderer.hpp"
-#include "Kotoba/Scene/Scene.hpp"
-#include "Kotoba/ResourceManager/ResourceManager.hpp"
-#include "Kotoba/SharedData/SharedData.hpp"
+#include "Kotoba/Core/Engine.hpp"
+#include "Kotoba/Core/ErrorCode.hpp"
+#include "Kotoba/Core/Exception.hpp"
+#include "Kotoba/Systems/Scene/Scene.hpp"
+#include "Kotoba/Systems/Input/InputSubsystem.hpp"
+#include "Kotoba/Systems/Resources/ResourceSubsystem.hpp"
+#include "Kotoba/Systems/Audio/AudioSubsystem.hpp"
+#include "Kotoba/Systems/Presentation/PresentationSubsystem.hpp"
+#include "Kotoba/Systems/Scene/Scene.hpp"
+#include "Kotoba/Systems/Persistency/SharedData/SharedData.hpp"
+#include "Kotoba/Systems/Time/TimeSubsystem.hpp"
 
-#include <vector>
 namespace Kotoba{
-//Should order this better eventually
+
     struct Engine::Impl{
 
         explicit Impl(const EngineConfig& config)
             :
             window(config.windowConfig),
-            renderer(window),
-            extractor(resourceManager)
+            resources(config.projectRoot),
+            graphics(window, resources.resources()),
+            audio(resources.resources())
             {}
 
-        SharedData sharedData;
         Window window;
-        ResourceManager resourceManager;
+        ResourceSubsystem resources;
+        PresentationSubsystem graphics;
+        AudioSubsystem audio;
         Scene activeScene;
-        Renderer renderer;
-        SceneExtractor extractor;
-        AudioPlayer audio;
-        Input input;
-        EventDispatcher events;
-        Clock clock;
-
-        void render(){
-
-            //this code should be moved to a subsystem or smth
-            renderer.beginFrame();
-            
-            auto commands = extractor.collectDrawCommands(activeScene);
-            renderer.submitBatch(commands);
-
-            renderer.draw();
-            renderer.endFrame();
-        }
-
-        void update(){
-
-            //this shouldnt be here
-            auto audioCommands= extractor.collectAudioCommands(activeScene); 
-
-            audio.submitBatch(audioCommands);
-            audio.execute();
-
-            activeScene.forEachEntity([this](Scene::Entity entity){
-
-                if(auto* playback = activeScene.get<AudioPlaybackComponent>(entity)){
-
-                    if(playback->shouldPlay) playback->shouldPlay = false;
-                }
-            });
-        }
-
-        void pollInputAndDispatch(){
-
-            input.update();
-
-            std::vector<InputDevice::Event> frameEvents{};
-            
-            const auto& currentState = input.getEvent();
-
-            activeScene.forEachEntity([&](Scene::Entity entity) {
-                
-                auto* comp = activeScene.get<InputComponent>(entity);
-
-                if(!comp) return;
-
-                if(!comp->eventQueue.empty()){
-
-                    frameEvents.insert(frameEvents.end(), std::make_move_iterator(comp->eventQueue.begin()), std::make_move_iterator(comp->eventQueue.end()));
-
-                    comp->eventQueue.clear();
-                }
-                
-                for(const auto& signal : comp->watchedSignals){
-
-                    InputDevice::ButtonState buttonState{};
-
-                    if(input.isPressed(signal)){
-
-                        buttonState.state = InputDevice::InputState::Pressed;
-
-                    }else if(input.isReleased(signal)){
-
-                        buttonState.state = InputDevice::InputState::Released;
-
-                    }else if(input.isDown(signal)){
-
-                        buttonState.state = InputDevice::InputState::Down;
-
-                    }else{
-
-                        buttonState.state = InputDevice::InputState::Up;
-                    }
-
-                    if(currentState.signal == signal){
-
-                        buttonState.heldDuration = currentState.buttonState.heldDuration;
-                        buttonState.clicked = currentState.buttonState.clicked;
-                    }
-
-                    InputDevice::Event event{};
-                    event.signal = signal;
-                    event.buttonState = buttonState;
-                    event.mousePosition = currentState.mousePosition;
-                    event.mouseDelta = currentState.mouseDelta;
-
-                    frameEvents.push_back(std::move(event));
-                }
-            });
-
-            events.submitBatch(std::move(frameEvents));
-            events.dispatch();
-        }
+        InputSubsystem input;
+        SharedData sharedData;
+        TimeSubsystem time;
     };
 
     Engine::Engine(const EngineConfig& config)
@@ -130,28 +39,34 @@ namespace Kotoba{
 
     Engine::~Engine() = default;
 
-    void Engine::run(const std::function<void(Seconds dt)>& updateCallback, Seconds updateInterval){
+    void Engine::run(const std::function<void(Seconds dt)>& updateCallback, Seconds updateInterval, u32 maxUpdatesPerFrame){
+        
+        if(updateCallback && updateInterval <= Seconds{0}) throw Kotoba::TimeException("Update interval must be positive", ErrorCode::InvalidArgument);
 
-        Seconds accumulator{0};
+        u32 updates{0};
+
+        if(updateCallback) impl->time.setUpdateInterval(updateInterval);
 
         while(!impl->window.shouldClose()){
 
-            impl->clock.tick();
+            impl->time.update();
 
-            impl->update();
+            impl->input.update(impl->activeScene);
 
-            accumulator += impl->clock.deltaTime();
+            updates = 0;
 
-            if(updateCallback && accumulator >= updateInterval){
+            while(updateCallback && impl->time.shouldUpdate() && updates < maxUpdatesPerFrame){
+
+                updateCallback(impl->time.fixedDeltaTime());
+
+                impl->time.consumeUpdate();
                 
-                updateCallback(impl->clock.deltaTime());
-
-                accumulator -= updateInterval;
+                updates++;
             }
 
-            impl->render();
+            impl->audio.manageAudio(impl->activeScene);
 
-            impl->pollInputAndDispatch();
+            impl->graphics.presentScene(impl->activeScene);
         }
     }
 
@@ -160,9 +75,9 @@ namespace Kotoba{
         return impl->window;
     }
 
-    ResourceManager& Engine::resources(){
+    ResourceSubsystem& Engine::resources(){
 
-        return impl->resourceManager;
+        return impl->resources;
     }
 
     Scene& Engine::scene(){
@@ -170,19 +85,19 @@ namespace Kotoba{
         return impl->activeScene;
     }
 
-    AudioPlayer& Engine::audio(){
+    AudioSubsystem& Engine::audio(){
 
         return impl->audio;
     }
 
-    Clock& Engine::clock(){
+    TimeSubsystem& Engine::time(){
 
-        return impl->clock;
+        return impl->time;
     }
 
-    EventDispatcher& Engine::dispatcher(){
+    InputSubsystem& Engine::input(){
 
-        return impl->events;
+        return impl->input;
     }
 
     SharedData& Engine::globalContext(){
