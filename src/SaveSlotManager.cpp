@@ -2,6 +2,7 @@
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"
+#include "Kotoba/Systems/Persistency/SerializationFunctions.hpp"
 #include "Kotoba/Systems/Persistency/Types.hpp"
 #include "Kotoba/Systems/Resources/Filesystem/NativeFilesystem.hpp"
 #include <vector>
@@ -23,12 +24,23 @@ namespace Kotoba{
 
             auto target = slotPath(location, slotIndex);
 
-            std::string snapshot{};
-            //after serilizing
+            SaveSlotData data{
+                .schemaVersion = 1,
+                .slotIndex = slotIndex,
+                .sceneID = std::string{sceneId}                
+            };
 
-            if(!filesystem.exists(target)) return filesystem.create(target, snapshot);
+            auto bytesOpt = Persistence::serializeSaveSlot(data);
 
-            return filesystem.overwrite(target, snapshot);
+            if(!bytesOpt) return false;
+
+            const auto& bytes = *bytesOpt;
+
+            std::string_view payload{reinterpret_cast<const char*>(bytes.data()),bytes.size()};
+
+            if(!filesystem.exists(target)) return filesystem.create(target, payload);
+
+            return filesystem.overwrite(target, payload);
         }   
 
         std::optional<SaveSlotData> SaveSlotManager::loadSlot(const std::filesystem::path& location, u32 slotIndex) const{

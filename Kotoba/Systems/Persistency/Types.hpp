@@ -17,7 +17,8 @@ namespace Kotoba{
         u32 schemaVersion{1};
         u32 slotIndex{1};
         std::string sceneID{};
-        std::string metadata{};
+        u64 savedAtUnixMs{0};
+        std::string note{};
         std::unordered_map<std::string, SerializedValue> globals;
     };
 }
