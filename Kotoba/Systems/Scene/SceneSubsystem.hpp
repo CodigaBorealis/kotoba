@@ -16,10 +16,32 @@ namespace Kotoba{
             :
             manager(resources)
             {}
-
+        /**
+        - Creates a new scene registered under the given name.
+        - @param name Unique identifier for the new scene.
+        - @throws SceneException If a scene with the given name already exists.
+        */
         void create(const std::string& name);
+
+        /**
+        - Activates the scene registered under the given name, unloading
+        - resources no longer needed by the incoming scene.
+        - @param name Name of the scene to activate.
+        - @throws SceneException If no scene with the given name exists.
+        */
+
         void swap(const std::string& name);
+        /**
+        - Removes an existing scene by name.
+        - @param name Name of the scene to erase.
+        - @throws SceneException If no scene with the given name exists.
+        */
         void erase(const std::string& name);
+        /**
+        - Returns a pointer to the currently active scene.
+        - @return Pointer to the active Scene.
+        - @throws SceneException If there is no active scene.
+        */
 
         Scene* activeScene(){
 

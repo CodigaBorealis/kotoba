@@ -16,7 +16,7 @@ int main(){
         engine.scene().create("main");
         engine.scene().create("second");
         engine.scene().swap("main");    
-
+            
         auto* scene = engine.scene().activeScene();
 
         auto textureID = resourceSystem.resources().loadTexture("Pictures/wallhaven-dp81rj.png");
@@ -96,8 +96,9 @@ int main(){
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
         ),
-        [](){
+        [&engine](){
             std::cout << "Right mouse clicked!\n";
+            engine.scene().swap("main");
         });
         
         engine.run([&engine](Kotoba::Seconds){
