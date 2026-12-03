@@ -9,7 +9,9 @@
 
 namespace Kotoba{
 
-    class GlobalVariableCodec{
+    class SharedData;
+    
+    class GlobalVariableCodec{  
 
         public:
 
@@ -34,7 +36,8 @@ namespace Kotoba{
         [[nodiscard]] std::optional<SerializedValue> encode(const std::any& value) const;
         
         [[nodiscard]] std::any decode(std::string_view typeId, std::span<const u8> bytes) const;
-        
+
+        [[nodiscard]] std::unordered_map<std::string, SerializedValue> encodeVariables(const SharedData& data) const;
         private:
 
         std::unordered_map<std::type_index, std::string> typeToId;

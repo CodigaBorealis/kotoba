@@ -1,5 +1,6 @@
 #pragma once
 #include "Kotoba/Systems/Persistency/GlobalVariableCodec.hpp"
+#include "Kotoba/Systems/Persistency/SaveSlotEncoder.hpp"
 #include "Kotoba/Systems/Persistency/SharedData/SharedData.hpp"
 #include <filesystem>
 #include <optional>
@@ -20,7 +21,7 @@ namespace Kotoba{
             systemClock(systemClock)
             {}
 
-        bool saveSlot(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, const SharedData&globalEntries);
+        bool saveSlot(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, const SharedData&globalEntries, std::string note = {});
 
         [[nodiscard]] std::vector<SaveSlotData> listSlots(const std::filesystem::path& location, u32 maxSlots) const;
 
@@ -34,6 +35,7 @@ namespace Kotoba{
 
         NativeFilesystem& filesystem;
         GlobalVariableCodec codec{};
+        SaveSlotEncoder saveSlotEncoder{};
         TimeInfo& systemClock;
     };
 

@@ -18,7 +18,7 @@ namespace Kotoba{
 
         explicit PersistencySubsystem(NativeFilesystem& filesystem, TimeInfo& systemClock)
             :
-            saveManager(filesystem, codec)
+            saveManager(filesystem, codec, systemClock)
             {}
         
         bool createSave(const std::filesystem::path& location, u32 slotIndex, std::string currentScene);

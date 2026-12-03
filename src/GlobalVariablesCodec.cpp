@@ -1,4 +1,5 @@
 #include "Kotoba/Systems/Persistency/GlobalVariableCodec.hpp"
+#include "Kotoba/Systems/Persistency/SharedData/SharedData.hpp"
 
 namespace Kotoba{
 
@@ -20,6 +21,21 @@ namespace Kotoba{
         return it->second(bytes);
     }
 
+    std::unordered_map<std::string, SerializedValue> GlobalVariableCodec::encodeVariables(const SharedData& data) const{
 
+        std::unordered_map<std::string, SerializedValue> encoded{};
+
+        encoded.reserve(data.size());
+        
+        for(const auto& [key, value] : data.entries()){
+
+            if(auto serialized = encode(value); serialized.has_value()){
+
+                encoded.emplace(key, std::move(*serialized));
+            }
+        }
+
+        return encoded;
+    }
 
 }

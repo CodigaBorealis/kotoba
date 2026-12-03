@@ -2,9 +2,10 @@
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Systems/Persistency/SerializationFunctions.hpp"
 #include "Kotoba/Systems/Persistency/Types.hpp"
+#include "Kotoba/Systems/Platform/TimeInfo.hpp"
 #include "Kotoba/Systems/Resources/Filesystem/NativeFilesystem.hpp"
+#include <string_view>
 #include <vector>
 
 namespace Kotoba{
@@ -20,24 +21,27 @@ namespace Kotoba{
             return *resolvedPath;
         }
 
-        bool SaveSlotManager::saveSlot(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, const SharedData& globalEntries){
+        bool SaveSlotManager::saveSlot(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, const SharedData& globalEntries, std::string note){
 
             auto target = slotPath(location, slotIndex);
 
             SaveSlotData data{
                 .schemaVersion = 1,
                 .slotIndex = slotIndex,
-                .sceneID = std::string{sceneId}                
-            };
+                .sceneID = std::string{sceneId},
+                .savedAtUnixMs = systemClock.unixTimeStamp(),
+                .note = note,
+                .globals = codec.encodeVariables(globalEntries)
+            };  
 
-            auto bytesOpt = Persistence::serializeSaveSlot(data);
+            const auto bytesOpt = saveSlotEncoder.encode(data);
 
             if(!bytesOpt) return false;
-
+            
             const auto& bytes = *bytesOpt;
 
-            std::string_view payload{reinterpret_cast<const char*>(bytes.data()),bytes.size()};
-
+            const std::string_view payload{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+            
             if(!filesystem.exists(target)) return filesystem.create(target, payload);
 
             return filesystem.overwrite(target, payload);

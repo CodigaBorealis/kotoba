@@ -30,7 +30,7 @@ namespace Kotoba{
 
             using CleanT = std::remove_cvref_t<T>;
 
-            entries[std::move(key)] = CleanT{std::move(value)};
+            data[std::move(key)] = CleanT{std::move(value)};
         }
 
         /*
@@ -45,9 +45,9 @@ namespace Kotoba{
 
             using CleanT = std::remove_cvref_t<T>;
 
-            auto it = entries.find(std::string{key});
+            auto it = data.find(std::string{key});
 
-            if(it == entries.end()) return false;
+            if(it == data.end()) return false;
 
             return std::any_cast<std::remove_cvref_t<T>>(&it->second) != nullptr;
         }
@@ -64,9 +64,9 @@ namespace Kotoba{
 
             using CleanT = std::remove_cvref_t<T>;
 
-            auto it = entries.find(std::string{key});
+            auto it = data.find(std::string{key});
 
-            if(it == entries.end()) return nullptr;
+            if(it == data.end()) return nullptr;
 
             return std::any_cast<CleanT>(&it->second);
 
@@ -84,9 +84,9 @@ namespace Kotoba{
 
             using CleanT = std::remove_cvref_t<T>;
 
-            auto it = entries.find(std::string{key});
+            auto it = data.find(std::string{key});
 
-            if(it == entries.end()) return nullptr;
+            if(it == data.end()) return nullptr;
 
             return std::any_cast<const CleanT>(&it->second);
         }
@@ -116,7 +116,7 @@ namespace Kotoba{
 
         bool erase(std::string_view key){
 
-            return entries.erase(std::string{key}) > 0;
+            return data.erase(std::string{key}) > 0;
         }
 
         /*
@@ -125,11 +125,21 @@ namespace Kotoba{
 
         void clear(){
 
-            entries.clear();
+            data.clear();
+        }
+
+        usize size() const{
+
+            return data.size();
+        }
+
+        const std::unordered_map<std::string, std::any>& entries() const{
+
+            return data;
         }
 
         private:
 
-        std::unordered_map<std::string, std::any> entries{};
+        std::unordered_map<std::string, std::any> data{};
     };
 }
