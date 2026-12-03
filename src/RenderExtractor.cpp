@@ -5,16 +5,16 @@
 
 namespace Kotoba{
 
-    std::vector<DrawCommand> RenderExtractor::collectDrawCommands(Scene& scene){
+    std::vector<DrawCommand> RenderExtractor::collectDrawCommands(Scene* scene){
         
         std::vector<DrawCommand> result{};
         
-        scene.forEachEntity([&](Scene::Entity entity) {
+        scene->forEachEntity([&](Scene::Entity entity) {
 
             bool hasGraphics{false};
             DrawCommand command{};
 
-            if(auto* transform = scene.get<TransformComponent>(entity)){
+            if(auto* transform = scene->get<TransformComponent>(entity)){
 
                 hasGraphics = true;
                 command.position = transform->position;
@@ -23,29 +23,30 @@ namespace Kotoba{
                 command.origin = transform->origin;
             }
 
-            if(auto* color = scene.get<ColorComponent>(entity)){
+            if(auto* color = scene->get<ColorComponent>(entity)){
 
                 hasGraphics = true;
                 command.tint = color->data;
             }
 
-            if(auto* geometry = scene.get<GeometryComponent>(entity)){
+            if(auto* geometry = scene->get<GeometryComponent>(entity)){
 
                 hasGraphics = true;
+                
                 command.drawable = std::visit([](const auto& shape) -> Drawable{
 
-                        return shape;
+                    return shape;
 
-                    },geometry->data);
+                },geometry->data);
             }
 
-            if(auto* texture = scene.get<TextureComponent>(entity)){
+            if(auto* texture = scene->get<TextureComponent>(entity)){
 
                 hasGraphics = true;
                 command.drawable = resources.getTexture(texture->resourceID);
             }
 
-            if(auto* renderStyle = scene.get<RenderStyleComponent>(entity)){
+            if(auto* renderStyle = scene->get<RenderStyleComponent>(entity)){
             
                 hasGraphics = true;
 
@@ -55,7 +56,7 @@ namespace Kotoba{
                 
             }
 
-            if(auto* text = scene.get<TextComponent>(entity)){
+            if(auto* text = scene->get<TextComponent>(entity)){
 
                 hasGraphics = true;
 

@@ -14,7 +14,7 @@ namespace Kotoba{
             extrctor(resources)
             {}
 
-        void manageAudio(Scene& scene);
+        void manageAudio(Scene* scene);
 
         AudioPlayer& player(){
 

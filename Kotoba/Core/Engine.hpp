@@ -6,7 +6,7 @@
 namespace Kotoba{
 
     class ResourceSubsystem;
-    class Scene;
+    class SceneSubsystem;
     class AudioSubsystem;
     class InputSubsystem;
     class TimeSubsystem;
@@ -50,7 +50,7 @@ namespace Kotoba{
 
         Window& window();
         ResourceSubsystem& resources();
-        Scene& scene();
+        SceneSubsystem& scene();
         AudioSubsystem& audio();
         InputSubsystem& input();
         TimeSubsystem& time();

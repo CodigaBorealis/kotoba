@@ -1,13 +1,12 @@
 #include "Kotoba/Core/Engine.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
-#include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Input/InputSubsystem.hpp"
 #include "Kotoba/Systems/Resources/ResourceSubsystem.hpp"
 #include "Kotoba/Systems/Audio/AudioSubsystem.hpp"
 #include "Kotoba/Systems/Presentation/PresentationSubsystem.hpp"
-#include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Persistency/SharedData/SharedData.hpp"
+#include "Kotoba/Systems/Scene/SceneSubsystem.hpp"
 #include "Kotoba/Systems/Time/TimeSubsystem.hpp"
 
 namespace Kotoba{
@@ -19,6 +18,7 @@ namespace Kotoba{
             window(config.windowConfig),
             resources(config.projectRoot),
             graphics(window, resources.resources()),
+            scene(resources.resources()),
             audio(resources.resources())
             {}
 
@@ -26,7 +26,7 @@ namespace Kotoba{
         ResourceSubsystem resources;
         PresentationSubsystem graphics;
         AudioSubsystem audio;
-        Scene activeScene;
+        SceneSubsystem scene;
         InputSubsystem input;
         SharedData sharedData;
         TimeSubsystem time;
@@ -41,6 +41,8 @@ namespace Kotoba{
 
     void Engine::run(const std::function<void(Seconds dt)>& updateCallback, Seconds updateInterval, u32 maxUpdatesPerFrame){
         
+        if(!impl->scene.activeScene()) return;
+
         if(updateCallback && updateInterval <= Seconds{0}) throw Kotoba::TimeException("Update interval must be positive", ErrorCode::InvalidArgument);
 
         u32 updates{0};
@@ -51,7 +53,7 @@ namespace Kotoba{
 
             impl->time.update();
 
-            impl->input.update(impl->activeScene);
+            impl->input.update(impl->scene.activeScene());
 
             updates = 0;
 
@@ -64,9 +66,9 @@ namespace Kotoba{
                 updates++;
             }
 
-            impl->audio.manageAudio(impl->activeScene);
+            impl->audio.manageAudio(impl->scene.activeScene());
 
-            impl->graphics.presentScene(impl->activeScene);
+            impl->graphics.presentScene(impl->scene.activeScene());
         }
     }
 
@@ -80,9 +82,9 @@ namespace Kotoba{
         return impl->resources;
     }
 
-    Scene& Engine::scene(){
+    SceneSubsystem& Engine::scene(){
 
-        return impl->activeScene;
+        return impl->scene;
     }
 
     AudioSubsystem& Engine::audio(){

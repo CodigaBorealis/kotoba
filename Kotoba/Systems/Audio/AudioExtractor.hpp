@@ -17,7 +17,7 @@ namespace Kotoba{
             resources(resources)
             {}
 
-            std::vector<AudioCommand> collectAudioCommands(Scene& scene);
+            std::vector<AudioCommand> collectAudioCommands(Scene* scene);
 
         private:
         

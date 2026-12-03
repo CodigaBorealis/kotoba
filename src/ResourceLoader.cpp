@@ -2,6 +2,7 @@
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Resources/Filesystem/NativeFilesystem.hpp"
+#include "Kotoba/Systems/Resources/ResourceManager/Types.hpp"
 #include <memory>
 #include <string>
 #include <typeindex>
@@ -9,6 +10,8 @@
 #include <set>
 #include <utility>
 #include <variant>
+#include <type_traits>
+
 namespace Kotoba{
     
     struct ResourceManager::Impl{
@@ -18,17 +21,17 @@ namespace Kotoba{
             filesystem(filesystem)
             {}
 
-        using Resource = std::variant<std::unique_ptr<Image>, std::unique_ptr<Texture>, std::unique_ptr<Font>, std::unique_ptr<Music>, std::unique_ptr<Sound>>;
+        using Resource = std::variant<std::shared_ptr<Image>, std::shared_ptr<Texture>, std::shared_ptr<Font>, std::shared_ptr<Music>, std::shared_ptr<Sound>>;
 
         template<typename T>
                 
-        T* get(ResourceID id) const{
+        std::shared_ptr<T> get(ResourceID id) const{
 
             auto it = resources.find(id);
 
             if(it == resources.end()) return nullptr;
 
-            if(auto* resource = std::get_if<std::unique_ptr<T>>(&it->second)) return resource->get();
+            if(auto* resource = std::get_if<std::shared_ptr<T>>(&it->second)) return *resource;
                     
             throw ResourceException("This id belongs to a resource of a different type: " + std::to_string(id), ErrorCode::ResourceBadRequest);
         }
@@ -47,7 +50,7 @@ namespace Kotoba{
 
             if(seenFiles.contains(key)) throw ResourceException("This file has already been loaded: " + resolvedString, ErrorCode::ResourceDuplicatedResource);
 
-            auto resource = std::make_unique<T>(resolvedString.c_str());
+            auto resource = std::make_shared<T>(std::filesystem::path{resolvedString});
 
             ResourceID id = ++lastID;
 
@@ -112,28 +115,55 @@ namespace Kotoba{
 
     }
 
-    Image* ResourceManager::getImage(ResourceID id) const{
+    std::shared_ptr<Image> ResourceManager::getImage(ResourceID id) const{
 
         return impl->get<Image>(id);
     }
 
-    Texture* ResourceManager::getTexture(ResourceID id) const{
+    std::shared_ptr<Texture> ResourceManager::getTexture(ResourceID id) const{
 
         return impl->get<Texture>(id);
     }
 
-    Font* ResourceManager::getFont(ResourceID id) const{
+    std::shared_ptr<Font> ResourceManager::getFont(ResourceID id) const{
 
         return impl->get<Font>(id);
     }
 
-    Music* ResourceManager::getMusic(ResourceID id) const{
+    std::shared_ptr<Music> ResourceManager::getMusic(ResourceID id) const{
 
         return impl->get<Music>(id);
     }
 
-    Sound* ResourceManager::getSound(ResourceID id) const{
+    std::shared_ptr<Sound> ResourceManager::getSound(ResourceID id) const{
 
         return impl->get<Sound>(id);
+    }
+
+    bool ResourceManager::unload(ResourceID id){
+
+        auto it = impl->resources.find(id);
+
+        if(it == impl->resources.end()) return false;
+        
+        auto seenKey = std::visit([](const auto& resource){
+
+            using T = typename std::decay_t<decltype(*resource)>;
+
+            return std::make_pair(resource->source().string(), std::type_index(typeid(T)));
+
+        }, it->second);
+
+        impl->seenFiles.erase(seenKey);
+
+        impl->resources.erase(it);
+
+        return true;
+    }
+
+    bool ResourceManager::contains(ResourceID id){
+
+        return impl->resources.contains(id);
+
     }
 }

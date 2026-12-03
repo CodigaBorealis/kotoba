@@ -98,6 +98,8 @@ namespace Kotoba{
 
         u32 height() const;
 
+        const std::filesystem::path& source() const;
+
         private:
 
         struct Impl;
@@ -168,6 +170,8 @@ namespace Kotoba{
         */
         u32 height() const;
 
+        const std::filesystem::path& source() const;
+
         private:
 
         struct Impl;
@@ -237,6 +241,8 @@ namespace Kotoba{
 
         u32 size() const;
 
+        const std::filesystem::path& source() const;
+
         private:
 
         struct Impl;
@@ -299,6 +305,8 @@ namespace Kotoba{
 
         ~Music();
 
+        const std::filesystem::path& source() const;
+
         private:
 
         struct Impl;
@@ -356,6 +364,8 @@ namespace Kotoba{
         Sound& operator=(Sound&&) noexcept;
 
         ~Sound();
+        
+        const std::filesystem::path& source() const;
 
         private:
 

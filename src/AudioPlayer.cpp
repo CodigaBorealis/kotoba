@@ -13,7 +13,7 @@ namespace Kotoba{
 
     struct AudioPlayer::Impl{
 
-        std::vector<Music*> activeMusicStreams{};
+        std::vector<std::shared_ptr<Music>> activeMusicStreams{};
         std::vector<AudioCommand> queuedCommands{};
     };
 
@@ -36,7 +36,7 @@ namespace Kotoba{
 
     namespace{
 
-        void play(Music* music, const AudioCommand& command, std::vector<Music*>& activeStreams){
+        void play(std::shared_ptr<Music> music, const AudioCommand& command, std::vector<std::shared_ptr<Music>>& activeStreams){
 
             if(!music || !music->isValid()) throw AudioException("Cannot play music resource", ErrorCode::NullPointerException);
 
@@ -52,14 +52,14 @@ namespace Kotoba{
             
         }
         
-        void play(Sound* sound, const AudioCommand& command){
+        void play(std::shared_ptr<Sound> sound, const AudioCommand& command){
 
             if(!sound || !sound->isValid()) throw AudioException("Cannot play sound resource", ErrorCode::NullPointerException);
             
             ::PlaySound(sound->native());            
         }
 
-        void stop(Music*  music, const AudioCommand& command, std::vector<Music*>& activeStreams){
+        void stop(std::shared_ptr<Music> music, const AudioCommand& command, std::vector<std::shared_ptr<Music>>& activeStreams){
 
             if(!music || !music->isValid()) throw AudioException("Cannot stop music resource", ErrorCode::NullPointerException);
 
@@ -68,7 +68,7 @@ namespace Kotoba{
             std::erase(activeStreams, music);
         }
         
-        void stop(Sound* sound, const AudioCommand& command){
+        void stop(std::shared_ptr<Sound> sound, const AudioCommand& command){
 
             if(!sound) throw AudioException("Cannot stop sound resource", ErrorCode::NullPointerException);
 
@@ -78,7 +78,7 @@ namespace Kotoba{
             
         }
 
-        void volume(Music*  music, const AudioCommand& command){
+        void volume(std::shared_ptr<Music> music, const AudioCommand& command){
 
             if(!music) throw AudioException("Cannot set the volume of a music resource", ErrorCode::NullPointerException);
 
@@ -87,7 +87,7 @@ namespace Kotoba{
             ::SetMusicVolume(music->native(), command.volume);  
         }
         
-        void volume(Sound* sound, const AudioCommand& command){
+        void volume(std::shared_ptr<Sound> sound, const AudioCommand& command){
 
             if(!sound) throw AudioException("Cannot set the volume of a sound resource", ErrorCode::NullPointerException);
 
@@ -96,7 +96,7 @@ namespace Kotoba{
             ::SetSoundVolume(sound->native(), command.volume);          
         }
 
-        void pitch(Music*  music, const AudioCommand& command){
+        void pitch(std::shared_ptr<Music>music, const AudioCommand& command){
 
             if(!music) throw AudioException("Cannot set the pitch of a music resource", ErrorCode::NullPointerException);
 
@@ -105,7 +105,7 @@ namespace Kotoba{
             ::SetMusicPitch(music->native(), command.pitch);  
         }
         
-        void pitch(Sound* sound, const AudioCommand& command){
+        void pitch(std::shared_ptr<Sound> sound, const AudioCommand& command){
 
             if(!sound) throw AudioException("Cannot set the pitch of a sound resource", ErrorCode::NullPointerException);
 
@@ -114,7 +114,7 @@ namespace Kotoba{
             ::SetSoundPitch(sound->native(), command.pitch);           
         }
 
-        void pan(Music*  music, const AudioCommand& command){
+        void pan(std::shared_ptr<Music> music, const AudioCommand& command){
 
             if(!music) throw AudioException("Cannot set the pan of a music resource", ErrorCode::NullPointerException);
 
@@ -124,7 +124,7 @@ namespace Kotoba{
 
         }
         
-        void pan(Sound* sound, const AudioCommand& command){
+        void pan(std::shared_ptr<Sound> sound, const AudioCommand& command){
 
             if(!sound) throw AudioException("Cannot set the pan of a sound resource", ErrorCode::NullPointerException);
 
@@ -134,7 +134,7 @@ namespace Kotoba{
             
         }
 
-        void executeCommand(Sound* sound, const AudioCommand& command){
+        void executeCommand(std::shared_ptr<Sound> sound, const AudioCommand& command){
             //Sounds do not work for some reason
             switch(command.type){
 
@@ -165,7 +165,7 @@ namespace Kotoba{
             }
         }
 
-        void executeCommand(Music* music, const AudioCommand& command, std::vector<Music*>& activeStreams){
+        void executeCommand(std::shared_ptr<Music> music, const AudioCommand& command, std::vector<std::shared_ptr<Music>>& activeStreams){
 
             switch(command.type){
 
@@ -218,11 +218,11 @@ namespace Kotoba{
 
                 using T = std::decay_t<decltype(audio)>;
 
-                if constexpr(std::is_same_v<T,Sound*>){
+                if constexpr(std::is_same_v<T, std::shared_ptr<Sound>>){
 
                     executeCommand(audio, command);
                     
-                }else if constexpr(std::is_same_v<T,Music*>){
+                }else if constexpr(std::is_same_v<T, std::shared_ptr<Music>>){
 
                     executeCommand(audio, command, impl->activeMusicStreams);
                 }
@@ -232,9 +232,9 @@ namespace Kotoba{
 
         impl->queuedCommands.clear();
 
-        for(auto it =impl->activeMusicStreams.begin(); it != impl->activeMusicStreams.end();){
+        for(auto it = impl->activeMusicStreams.begin(); it != impl->activeMusicStreams.end();){
 
-            const auto* music = *it;
+            const auto& music = *it;
 
             if(!music || !music->isValid()){
 
@@ -253,6 +253,5 @@ namespace Kotoba{
                 ++it;
             }
         }
-
     }
 }

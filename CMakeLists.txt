@@ -35,6 +35,8 @@ add_executable(Kotoba
     src/AudioSubsystem.cpp
     src/InputSubsystem.cpp
     src/TimeSubsystem.cpp
+    src/SceneSubsystem.cpp
+    src/SceneManager.cpp
     main.cpp
 )
 

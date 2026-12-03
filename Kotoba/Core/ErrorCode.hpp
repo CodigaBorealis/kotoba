@@ -29,6 +29,7 @@ namespace Kotoba{
         SceneInvalidEntity,
         SceneComponentAlreadyExists,
         SceneComponentCreationFailed,
+        SceneCreationFailed,
         //Value errors
         InvalidArgument = 5000,
         //nullptr

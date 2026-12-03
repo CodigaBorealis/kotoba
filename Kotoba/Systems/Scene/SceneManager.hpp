@@ -1,0 +1,38 @@
+#pragma once
+#include "Kotoba/Systems/Scene/Scene.hpp"
+#include <unordered_map>
+#include <memory>
+
+namespace Kotoba{
+
+    class ResourceManager;
+
+    class SceneManager{
+
+        public:
+
+        explicit SceneManager(ResourceManager& resources)
+            :
+            resources(resources)
+            {}
+
+        void create(std::string name);
+        Scene& get(const std::string& name);
+        void activate(const std::string& name);
+        void erase(const std::string& name);
+        void deactivateCurrentScene();//to avoid crashing if the resources are still being used
+
+        //Since current may be nullptr between changes the other subsystems should skip doing anything until it has a valid scene
+        Scene* currentScene(){
+
+            return current;
+        }
+
+        private:
+
+        ResourceManager& resources;
+        Scene* current;
+        std::unordered_map<std::string, Scene> storage{};
+        
+    };
+}

@@ -2,8 +2,10 @@
 
 namespace Kotoba{
 
-    void PresentationSubsystem::presentScene(Scene& scene){
+    void PresentationSubsystem::presentScene(Scene* scene){
 
+        if(!scene) return;
+        
         rndr.beginFrame();
 
         auto commands{extrctor.collectDrawCommands(scene)};
