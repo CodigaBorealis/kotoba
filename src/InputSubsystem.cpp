@@ -4,17 +4,19 @@
 
 namespace Kotoba{
 
-    void InputSubsystem::update(Scene& scene){
+    void InputSubsystem::update(Scene* scene){
 
-         inpt.update();
+        if(!scene) return;
+
+        inpt.update();
 
         std::vector<InputDevice::Event> frameEvents{};
             
         const auto& currentState = inpt.getEvent();
 
-        scene.forEachEntity([&](Scene::Entity entity) {
+        scene->forEachEntity([&](Scene::Entity entity) {
                 
-            auto* comp = scene.get<InputComponent>(entity);
+            auto* comp = scene->get<InputComponent>(entity);
 
             if(!comp) return;
 

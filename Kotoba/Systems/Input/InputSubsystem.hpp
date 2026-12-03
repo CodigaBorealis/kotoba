@@ -10,7 +10,7 @@ namespace Kotoba{
 
         public:
         
-        void update(Scene& scene);
+        void update(Scene* scene);
 
         Input& input(){
 

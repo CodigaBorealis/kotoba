@@ -15,7 +15,7 @@ namespace Kotoba{
             extrctor(resources)
             {}
 
-        void presentScene(Scene& scene);
+        void presentScene(Scene* scene);
 
         Renderer& renderer(){
 

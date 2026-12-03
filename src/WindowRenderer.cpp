@@ -133,7 +133,7 @@ namespace Kotoba{
             }
         }
 
-        void drawCommand(const Texture* cmd, const DrawCommand& data){
+        void drawCommand(std::shared_ptr<Texture> cmd, const DrawCommand& data){
 
             if(!cmd) throw GraphicsException("Renderer expected a Texture pointer, got nullptr", ErrorCode::NullPointerException);
 

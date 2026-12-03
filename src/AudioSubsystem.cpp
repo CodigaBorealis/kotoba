@@ -4,16 +4,18 @@
 
 namespace Kotoba{
 
-    void AudioSubsystem::manageAudio(Scene& scene){
+    void AudioSubsystem::manageAudio(Scene* scene){
 
+        if(!scene) return;
+        
         auto audioCommands = extrctor.collectAudioCommands(scene); 
 
         plyer.submitBatch(audioCommands);
         plyer.execute();
 
-        scene.forEachEntity([this, &scene](Scene::Entity entity){
+        scene->forEachEntity([this, &scene](Scene::Entity entity){
 
-                if(auto* playback = scene.get<AudioPlaybackComponent>(entity)){
+                if(auto* playback = scene->get<AudioPlaybackComponent>(entity)){
 
                     if(playback->shouldPlay) playback->shouldPlay = false;
                 }

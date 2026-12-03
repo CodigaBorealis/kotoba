@@ -20,11 +20,14 @@ namespace Kotoba{
         ResourceID loadMusic(const std::filesystem::path& file);
         ResourceID loadSound(const std::filesystem::path& file);
 
-         Image* getImage(ResourceID id) const;
-         Texture* getTexture(ResourceID id) const;
-         Font* getFont(ResourceID id) const;
-         Music* getMusic(ResourceID id) const;
-         Sound* getSound(ResourceID id) const;
+        bool unload(ResourceID id);
+        bool contains(ResourceID id);
+
+        std::shared_ptr<Image> getImage(ResourceID id) const;
+        std::shared_ptr<Texture> getTexture(ResourceID id) const;
+        std::shared_ptr<Font> getFont(ResourceID id) const;
+        std::shared_ptr<Music> getMusic(ResourceID id) const;
+        std::shared_ptr<Sound> getSound(ResourceID id) const;
         
         private:
 

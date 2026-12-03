@@ -1,6 +1,7 @@
 #pragma once
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Math/Vec.hpp"
+#include <memory>
 #include <variant>
 
 namespace Kotoba{
@@ -106,13 +107,13 @@ namespace Kotoba{
     struct TextCommand{
         
         std::string text{"Text"};
-        const Font* font{nullptr};
+        std::shared_ptr<Font> font{nullptr};
         f32 fontSize{24};
         f32 spacing{1};
 
     };
 
-    using Drawable = std::variant<Point, Line, Circle, Triangle, Rectangle, Ellipse, Polygon, const Texture*, TextCommand>;
+    using Drawable = std::variant<Point, Line, Circle, Triangle, Rectangle, Ellipse, Polygon, std::shared_ptr<Texture>, TextCommand>;
 
     struct DrawCommand{
 

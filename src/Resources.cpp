@@ -1,23 +1,25 @@
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
-#include "Kotoba/Utils/StringUtils.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include <filesystem>
+#include <utility>
 
 namespace Kotoba{
 
     struct Image::Impl{
 
-        explicit Impl(const std::filesystem::path& path){
+        explicit Impl(std::filesystem::path path)
+            :
+            src(std::move(path)){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(this->src)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
-            if(!supportedImageFormat(path.extension().string())) throw ResourceException("Unsuported image format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
+            if(!supportedImageFormat(this->src.extension().string())) throw ResourceException("Unsuported image format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
-            handle = ::LoadImage(path.c_str());
+            handle = ::LoadImage(this->src.c_str());
 
-            if(!handle.data) throw ResourceException("Failed to load image: " + path.string(), ErrorCode::ResourceLoadFailed);
+            if(!handle.data) throw ResourceException("Failed to load image: " + this->src.string(), ErrorCode::ResourceLoadFailed);
         }
 
         static bool supportedImageFormat(const std::string& extension){
@@ -44,19 +46,22 @@ namespace Kotoba{
         }
 
         ::Image handle{};
+        std::filesystem::path src{};
     };
 
     struct Texture::Impl{
 
-        explicit Impl(const std::filesystem::path& path){
+        explicit Impl(std::filesystem::path path)
+            :
+            src(std::move(path)){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(this->src)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
-            if(!supportedTextureFormat(path.extension().string())) throw ResourceException("Unsuported texture format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
+            if(!supportedTextureFormat(this->src.extension().string())) throw ResourceException("Unsuported texture format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
-            handle = ::LoadTexture(path.c_str());
+            handle = ::LoadTexture(this->src.c_str());
 
-            if(handle.id == 0) throw ResourceException("Failed to load texture: " + path.string(), ErrorCode::ResourceLoadFailed);
+            if(handle.id == 0) throw ResourceException("Failed to load texture: " + this->src.string(), ErrorCode::ResourceLoadFailed);
 
         }
 
@@ -87,19 +92,22 @@ namespace Kotoba{
         }
 
         ::Texture2D handle{};
+        std::filesystem::path src{};
     };
 
     struct Font::Impl{
         
-        explicit Impl(const std::filesystem::path& path){
+        explicit Impl(std::filesystem::path path)
+            :
+            src(std::move(path)){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(this->src)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
-            if(!supportedFontFormat(path.extension().string())) throw ResourceException("Unsuported font format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
+            if(!supportedFontFormat(this->src.extension().string())) throw ResourceException("Unsuported font format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
-            handle = ::LoadFont(path.c_str());
+            handle = ::LoadFont(this->src.c_str());
 
-            if(handle.texture.id == 0) throw ResourceException("Failed to load font: " + path.string(), ErrorCode::ResourceLoadFailed);
+            if(handle.texture.id == 0) throw ResourceException("Failed to load font: " + this->src.string(), ErrorCode::ResourceLoadFailed);
 
         }
 
@@ -121,19 +129,22 @@ namespace Kotoba{
         }
 
         ::Font handle{};
+        std::filesystem::path src{};
     };
     
     struct Music::Impl{
 
-        explicit Impl(const std::filesystem::path& path){
+        explicit Impl(std::filesystem::path path)
+            :
+            src(std::move(path)){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(this->src)) throw ResourceException("Resource not found inside the project root: " + path.string(), ErrorCode::ResourceNotFound);
             
-            if(!supportedMusicFormat(path.extension().string())) throw ResourceException("Unsuported music format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
+            if(!supportedMusicFormat(this->src.extension().string())) throw ResourceException("Unsuported music format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
-            handle = ::LoadMusicStream(path.c_str());
+            handle = ::LoadMusicStream(this->src.c_str());
 
-            if(!handle.ctxData) throw ResourceException("Failed to load music: " + path.string(), ErrorCode::ResourceLoadFailed);
+            if(!handle.ctxData) throw ResourceException("Failed to load music: " + this->src.string(), ErrorCode::ResourceLoadFailed);
 
         }
 
@@ -159,19 +170,22 @@ namespace Kotoba{
         }
 
         ::Music handle{};
+        std::filesystem::path src{};
     };
 
     struct Sound::Impl{
 
-        explicit Impl(const std::filesystem::path& path){
+        explicit Impl(std::filesystem::path path)
+            :
+            src(std::move(path)){
 
-            if(!std::filesystem::exists(path)) throw ResourceException("Resource not found inside the project root:" + path.string(), ErrorCode::ResourceNotFound);
+            if(!std::filesystem::exists(this->src)) throw ResourceException("Resource not found inside the project root:" + path.string(), ErrorCode::ResourceNotFound);
             
-            if(!supportedSoundFormat(path.extension().string())) throw ResourceException("Unsuported sound format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
+            if(!supportedSoundFormat(this->src.extension().string())) throw ResourceException("Unsuported sound format: " + path.extension().string(), ErrorCode::ResourceInvalidFormat);
 
-            handle = ::LoadSound(path.c_str());
+            handle = ::LoadSound(this->src.c_str());
 
-            if(handle.frameCount == 0) throw ResourceException("Failed to load sound: " + path.string(), ErrorCode::ResourceLoadFailed);
+            if(handle.frameCount == 0) throw ResourceException("Failed to load sound: " + this->src.string(), ErrorCode::ResourceLoadFailed);
         }
 
         static bool supportedSoundFormat(const std::string& extension){
@@ -195,6 +209,7 @@ namespace Kotoba{
         }
 
         ::Sound handle{};
+        std::filesystem::path src{};
     };
 
     Image::~Image() = default;
@@ -228,6 +243,11 @@ namespace Kotoba{
         return impl->handle;
     }
 
+    const std::filesystem::path& Image::source() const{
+
+        return impl->src;
+    }
+
     u32 Texture::height() const{
 
         return static_cast<u32>(impl->handle.height);
@@ -258,6 +278,10 @@ namespace Kotoba{
 
         return impl->handle;
     }
+    const std::filesystem::path& Texture::source() const{
+
+        return impl->src;
+    }
 
     Font::~Font() = default;
 
@@ -285,6 +309,11 @@ namespace Kotoba{
         return impl->handle;
     }
 
+    const std::filesystem::path& Font::source() const{
+
+        return impl->src;
+    }
+
     Music::~Music() = default;
 
     Music::Music(Music&& other) noexcept = default;
@@ -304,6 +333,11 @@ namespace Kotoba{
     const ::Music& Music::native() const noexcept{
 
         return impl->handle;
+    }
+
+    const std::filesystem::path& Music::source() const{
+
+        return impl->src;
     }
 
     Sound::~Sound() = default;
@@ -352,4 +386,8 @@ namespace Kotoba{
         return impl && impl->handle.frameCount > 0;
     }
 
+    const std::filesystem::path& Sound::source() const{
+
+        return impl->src;
+    }
 }

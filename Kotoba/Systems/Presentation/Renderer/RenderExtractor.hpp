@@ -17,7 +17,7 @@ namespace Kotoba{
             resources(resources)
             {}
 
-        std::vector<DrawCommand> collectDrawCommands(Scene& scene);//Extracts rendering data from the entities inside a scene
+        std::vector<DrawCommand> collectDrawCommands(Scene* scene);//Extracts rendering data from the entities inside a scene
         
         private:
         
