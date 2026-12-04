@@ -10,7 +10,7 @@
 namespace Kotoba{
 
     class Label{
-
+ 
         public:
         
         TransformComponent transform{{0.0f, 0.0f}, {1.0f, 1.0f}, 0.0f};
@@ -26,11 +26,11 @@ namespace Kotoba{
         Label(ResourceID font, std::string text, Vec2f position = {0.0f, 0.0f}, float size = 24.0f, Color textColor = {0, 0, 0, 255})
             :
             transform(position, {1.0f, 1.0f}, 0.0f),
-            color{textColor},
-            text{std::move(text)},
-            fontSize{size},
-            font{font},
-            hasFont{true}
+            color(textColor),
+            text(std::move(text)),
+            fontSize(size),
+            font(font),
+            hasFont(true)
             {}
 
         Scene::Entity spawn(Scene& scene){

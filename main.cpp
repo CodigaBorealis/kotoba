@@ -1,8 +1,6 @@
-#include "Kotoba/Components/AudioComponents.hpp"
-#include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Kotoba.hpp"
-#include "Kotoba/Prefab/Label.hpp"
-#include "Kotoba/Systems/Audio/Types.hpp"
+#include "Kotoba/Prefab/Audio/MusicEmitter.hpp"
+#include "Kotoba/Prefab/Audio/SoundEmitter.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include <iostream>
 
@@ -47,13 +45,16 @@ int main(){
             {255, 0, 0, 255}
         };
 
+        Kotoba::MusicEmitter musicPrefab{
+
+            musicID,
+            true,
+            true
+        };
+
         Kotoba::Scene::Entity spriteEntity = spritePrefab.spawn(*scene);
         Kotoba::Scene::Entity labelEntity = labelPrefab.spawn(*scene);
-        
-        Kotoba::AudioPlaybackComponent playback{.state = Kotoba::PlaybackState::Playing, .looping = false, .shouldPlay = true};
-
-        scene->add<Kotoba::MusicComponent>(labelEntity, musicID);
-        scene->add<Kotoba::AudioPlaybackComponent>(labelEntity, playback);
+        Kotoba::Scene::Entity musicEntity = musicPrefab.spawn(*scene);
 
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
