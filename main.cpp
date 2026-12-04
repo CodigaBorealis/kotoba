@@ -16,16 +16,26 @@ int main(){
         auto& resourceSystem = engine.resources();
         
         engine.scene().create("main");
-        engine.scene().create("second");
+
         //engine.scene().swap("main");
 
         engine.scene().swap(engine.persistency().loadSave("/home/xd", 0));
         auto* scene = engine.scene().activeScene();
 
+        
         auto textureID = resourceSystem.resources().loadTexture("Pictures/wallhaven-dp81rj.png");
         auto musicID = resourceSystem.resources().loadMusic("Downloads/bgm.ogg");
         auto fontID = resourceSystem.resources().loadFont("Downloads/font.ttf");
 
+        Kotoba::Sprite spritePrefab{
+            textureID,
+            {100.0f, 100.0f},
+            {500, 500},
+            Kotoba::Color{255, 0, 0, 255}
+        };
+
+        Kotoba::Scene::Entity spriteEntity = spritePrefab.spawn(*scene);
+        
         auto entity = scene->create();
         auto entity2 = scene->create();
         auto entity3 = scene->create();
@@ -60,11 +70,6 @@ int main(){
 
         scene->add<Kotoba::GeometryComponent>(entity2, point);
         scene->add<Kotoba::ColorComponent>(entity2, color2);
-
-        scene->add<Kotoba::TextureComponent>(entity3, textureID);
-        scene->add<Kotoba::ColorComponent>(entity3, color3);
-        scene->add<Kotoba::TransformComponent>(entity3, transform);
-        scene->add<Kotoba::GeometryComponent>(entity3, rect);
 
         scene->add<Kotoba::MusicComponent>(entity4, musicComp);
         scene->add<Kotoba::AudioPlaybackComponent>(entity4, playback);

@@ -1,4 +1,5 @@
 #include "Kotoba/Systems/Presentation/Renderer/RenderExtractor.hpp"
+#include "Kotoba/Components/TransformationComponents.hpp"
 #include "Kotoba/Systems/Presentation/Renderer/Types.hpp"
 #include "Kotoba/Systems/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
