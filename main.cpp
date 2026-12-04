@@ -18,6 +18,7 @@ int main(){
         auto& resourceSystem = engine.resources();
         
         engine.scene().create("main");
+        engine.scene().create("second");
 
         //engine.scene().swap("main");
 
@@ -64,17 +65,29 @@ int main(){
             23
         };
 
+        Kotoba::Button buttonPrefab{
+
+            textureID,
+            {100, 100},
+            {200, 200},
+            {255, 255, 255, 255}
+        };
+
+        buttonPrefab.font = fontID;
+        buttonPrefab.label = "this is a button";
+        buttonPrefab.hasText = true;
+
         textboxPrefab.textColor.data = Kotoba::Color{100,255,255,255};
         textboxPrefab.boxColor.data = Kotoba::Color{255,0,255,255};
 
         Kotoba::Scene::Entity spriteEntity = spritePrefab.spawn(*scene);
         Kotoba::Scene::Entity labelEntity = labelPrefab.spawn(*scene);
         Kotoba::Scene::Entity musicEntity = musicPrefab.spawn(*scene);
-
         Kotoba::Scene::Entity textboxEntity = textboxPrefab.spawn(*scene);
+        Kotoba::Scene::Entity buttonEntity = buttonPrefab.spawn(*scene);
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
-        [&engine](){
+        [&engine](const Kotoba::InputDevice::Event& event){
 
             std::cout << "SWAPING\n";
             engine.persistency().createSave("/home/xd", 0, engine.scene().currentSceneID(), "hello");
@@ -84,20 +97,16 @@ int main(){
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
         ),
-        [&engine](){
+        [&engine](const Kotoba::InputDevice::Event& event){
 
-            const auto* message = engine.persistency().globalVariables().getPtr<std::string>("opening_message");
-
-            if(!message) return;
-
-            std::cout << *message;
+            std::cout << "MOUSE POS: (" << event.mousePosition.x << ", " << event.mousePosition.y << ")\n";
 
         });
 
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
         ),
-        [&engine](){
+        [&engine](const Kotoba::InputDevice::Event& event){
             std::cout << "Right mouse clicked!\n";
         });
         

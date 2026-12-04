@@ -1,7 +1,6 @@
 #include "Kotoba/Systems/Input/EventDispatcher.hpp"
 #include "Kotoba/Systems/Input/Types.hpp"
 #include <vector>
-
 namespace Kotoba{
 
     struct EventDispatcher::Impl{
@@ -61,15 +60,16 @@ namespace Kotoba{
 
         events.swap(impl->queue);
 
+
         for(const auto& event : events){
 
             for(const auto& binding : impl->bindings){
 
                 if(binding.condition && binding.condition(event)){
 
-                    if(!binding.action) return;
+                    if(!binding.action) continue;
 
-                    binding.action();
+                    binding.action(event);
                 }
             }
         }

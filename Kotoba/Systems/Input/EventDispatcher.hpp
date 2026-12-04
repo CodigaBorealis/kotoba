@@ -13,7 +13,7 @@ namespace Kotoba{
 
         using Condition = std::function<bool(const InputDevice::Event&)>;
 
-        using Action = std::function<void()>;
+        using Action = std::function<void(const InputDevice::Event&)>;
 
         EventDispatcher();
         ~EventDispatcher();

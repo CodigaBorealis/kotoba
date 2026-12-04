@@ -28,7 +28,7 @@ namespace Kotoba{
 
             .watchedSignals ={
                 InputDevice::Mouse::Button::Left,
-                InputDevice::Keyboard::Button::Enter
+                InputDevice::Keyboard::Button::Space
             }
         };
 
