@@ -10,7 +10,8 @@ namespace Kotoba{
     class AudioSubsystem;
     class InputSubsystem;
     class TimeSubsystem;
-    class SharedData;
+    class PersistencySubsystem;
+    class PlatformSubsystem;
 
     struct EngineConfig{
 
@@ -38,8 +39,9 @@ namespace Kotoba{
         AudioSubsystem& audio();
         InputSubsystem& input();
         TimeSubsystem& time();
-        SharedData& globalContext();
-        
+        PersistencySubsystem& persistency();
+        PlatformSubsystem& os();
+
         private:
 
         struct Impl;

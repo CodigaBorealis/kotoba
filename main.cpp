@@ -9,14 +9,15 @@ int main(){
 
         Kotoba::Engine engine{config};
         
-        engine.globalContext().set("opening_message", std::string{"Hello everynyan\n"});
+        //engine.persistency().globalVariables().set("opening_message", std::string{"hello everynyan"});
 
         auto& resourceSystem = engine.resources();
         
         engine.scene().create("main");
         engine.scene().create("second");
-        engine.scene().swap("main");    
-            
+        //engine.scene().swap("main");
+
+        engine.scene().swap(engine.persistency().loadSave("/home/xd", 0));
         auto* scene = engine.scene().activeScene();
 
         auto textureID = resourceSystem.resources().loadTexture("Pictures/wallhaven-dp81rj.png");
@@ -77,6 +78,7 @@ int main(){
         [&engine](){
 
             std::cout << "SWAPING\n";
+            engine.persistency().createSave("/home/xd", 0, engine.scene().currentSceneID(), "hello");
             engine.scene().swap("second");
         });
 
@@ -85,7 +87,7 @@ int main(){
         ),
         [&engine](){
 
-            const auto* message = engine.globalContext().getPtr<std::string>("opening_message");
+            const auto* message = engine.persistency().globalVariables().getPtr<std::string>("opening_message");
 
             if(!message) return;
 
@@ -98,7 +100,6 @@ int main(){
         ),
         [&engine](){
             std::cout << "Right mouse clicked!\n";
-            engine.scene().swap("main");
         });
         
         engine.run([&engine](Kotoba::Seconds){

@@ -68,6 +68,10 @@ namespace Kotoba{
 
     template<typename T>
 
+    concept BooleanType = std::is_same_v<std::remove_cv_t<T>, bool>;
+
+    template<typename T>
+
     struct IsString : std::false_type {};
 
     template<typename CharT, typename Traits, typename Allocator>
@@ -96,7 +100,7 @@ namespace Kotoba{
 
     template<typename T>
     
-    concept PrimitiveData = Numerical<T> || CharacterType<T> || StringType<T> || ContainerType<T>;
+    concept PrimitiveData = BooleanType<T> || Numerical<T> || CharacterType<T> || StringType<T> || ContainerType<T>;
 
     template<typename T>
 

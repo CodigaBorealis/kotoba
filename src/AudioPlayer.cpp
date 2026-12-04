@@ -5,7 +5,6 @@
 #include "Kotoba/Core/Exception.hpp"
 #include <iterator>
 #include <memory>
-#include <raylib.h>
 #include <vector>
 #include <type_traits>
 

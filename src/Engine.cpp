@@ -2,6 +2,8 @@
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Input/InputSubsystem.hpp"
+#include "Kotoba/Systems/Persistency/PersistencySubsystem.hpp"
+#include "Kotoba/Systems/Platform/PlatformSubsystem.hpp"
 #include "Kotoba/Systems/Resources/ResourceSubsystem.hpp"
 #include "Kotoba/Systems/Audio/AudioSubsystem.hpp"
 #include "Kotoba/Systems/Presentation/PresentationSubsystem.hpp"
@@ -23,16 +25,18 @@ namespace Kotoba{
             resources(config.projectRoot),
             graphics(window, resources.resources()),
             scene(resources.resources()),
-            audio(resources.resources())
+            audio(resources.resources()),
+            persistency(resources.filesystem(), platform.systemClock())
             {}
 
+        PlatformSubsystem platform;
         Window window;
         ResourceSubsystem resources;
         PresentationSubsystem graphics;
         AudioSubsystem audio;
         SceneSubsystem scene;
         InputSubsystem input;
-        SharedData sharedData;
+        PersistencySubsystem persistency;
         TimeSubsystem time;
     };
     /**
@@ -146,8 +150,13 @@ namespace Kotoba{
     - Returns a reference to the shared persistent data store.
     - @return Reference to the SharedData global context.
     */
-    SharedData& Engine::globalContext(){
+    PersistencySubsystem& Engine::persistency(){
 
-        return impl->sharedData;
+        return impl->persistency;
+    }
+
+    PlatformSubsystem& Engine::os(){
+
+        return impl->platform;
     }
 }   
