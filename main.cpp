@@ -1,6 +1,9 @@
 #include "Kotoba/Components/AudioComponents.hpp"
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Kotoba.hpp"
+#include "Kotoba/Prefab/Label.hpp"
+#include "Kotoba/Systems/Audio/Types.hpp"
+#include "Kotoba/Systems/Scene/Scene.hpp"
 #include <iostream>
 
 int main(){
@@ -28,57 +31,29 @@ int main(){
         auto fontID = resourceSystem.resources().loadFont("Downloads/font.ttf");
 
         Kotoba::Sprite spritePrefab{
+
             textureID,
             {100.0f, 100.0f},
             {500, 500},
             Kotoba::Color{255, 0, 0, 255}
         };
 
+        Kotoba::Label labelPrefab{
+
+            fontID,
+            "hello",
+            {500.f, 10.f},
+            24.f,
+            {255, 0, 0, 255}
+        };
+
         Kotoba::Scene::Entity spriteEntity = spritePrefab.spawn(*scene);
+        Kotoba::Scene::Entity labelEntity = labelPrefab.spawn(*scene);
         
-        auto entity = scene->create();
-        auto entity2 = scene->create();
-        auto entity3 = scene->create();
-        auto entity4 = scene->create();
-        auto entity5 = scene->create();
-        //something something
-        Kotoba::Circle circle{100.0f};
-        Kotoba::Color color{0,0,0,255};
-        Kotoba::TransformComponent transform{{100, 100}, {1, 1}, 0.f};
-        Kotoba::GeometryComponent rect{Kotoba::Rectangle{{500,500}}};
-        Kotoba::AudioPlaybackComponent playback{Kotoba::PlaybackState::Playing, false, true};
-        Kotoba::MusicComponent musicComp{musicID};
-        Kotoba::AudioVolumeComponent volume{1};
+        Kotoba::AudioPlaybackComponent playback{.state = Kotoba::PlaybackState::Playing, .looping = false, .shouldPlay = true};
 
-        Kotoba::Point point{{0,0}};
-        Kotoba::Color color2{255, 0, 255, 255};
-
-        Kotoba::Color color3{255, 0, 0, 255};
-
-        Kotoba::TextComponent text{"hello", 24, 1, fontID};
-        Kotoba::Color color4{0,0,0, 255};
-
-        Kotoba::InputComponent input{.watchedSignals = {
-
-            Kotoba::InputDevice::Keyboard::Button::Space,
-            Kotoba::InputDevice::Mouse::Button::Left,
-            Kotoba::InputDevice::Mouse::Button::Right
-        }};
-
-        scene->add<Kotoba::GeometryComponent>(entity, circle);
-        scene->add<Kotoba::ColorComponent>(entity, color);
-
-        scene->add<Kotoba::GeometryComponent>(entity2, point);
-        scene->add<Kotoba::ColorComponent>(entity2, color2);
-
-        scene->add<Kotoba::MusicComponent>(entity4, musicComp);
-        scene->add<Kotoba::AudioPlaybackComponent>(entity4, playback);
-        scene->add<Kotoba::AudioVolumeComponent>(entity4, volume);
-        
-        scene->add<Kotoba::TextComponent>(entity5, text);
-        scene->add<Kotoba::ColorComponent>(entity5, color4);
-        scene->add<Kotoba::TransformComponent>(entity5, transform);
-        scene->add<Kotoba::InputComponent>(entity5, input);
+        scene->add<Kotoba::MusicComponent>(labelEntity, musicID);
+        scene->add<Kotoba::AudioPlaybackComponent>(labelEntity, playback);
 
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
