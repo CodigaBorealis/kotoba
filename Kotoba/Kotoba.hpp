@@ -10,3 +10,4 @@
 #include "Systems/Persistency/PersistencySubsystem.hpp"
 #include "Systems/Audio/AudioSubsystem.hpp"
 #include "Systems/Platform/PlatformSubsystem.hpp"
+#include "Kotoba/Prefab/Prefabs.hpp"
