@@ -10,6 +10,8 @@ namespace Kotoba{
     void SceneSubsystem::swap(const std::string& name){
 
         manager.activate(name);
+
+        currentSceneName = name;
     }
 
     void SceneSubsystem::erase(const std::string& name){

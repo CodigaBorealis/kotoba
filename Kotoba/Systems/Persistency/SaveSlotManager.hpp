@@ -27,7 +27,7 @@ namespace Kotoba{
 
         [[nodiscard]] std::optional<SaveSlotData> loadSlot(const std::filesystem::path& location, u32 slotIndex) const;
 
-        bool deleteSlot(const std::filesystem::path& location, u32 slotIndex);
+        bool deleteSlot(const std::filesystem::path& location, u32 slotIndex) const;
 
         private:
         

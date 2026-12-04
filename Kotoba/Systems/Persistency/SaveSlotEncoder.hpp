@@ -6,6 +6,7 @@
 #include <optional>
 #include <string_view>
 #include <vector>
+#include <span>
 
 namespace Kotoba{
 
@@ -14,6 +15,7 @@ namespace Kotoba{
         public:
 
         [[nodiscard]] std::optional<std::vector<u8>> encode(const SaveSlotData& slot) const;
+        [[nodiscard]] std::optional<SaveSlotData> decode(std::span<const u8> fileBytes) const;
 
         private:
 

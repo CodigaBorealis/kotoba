@@ -37,6 +37,9 @@ namespace Kotoba{
         //Serialization errors
         UnexpectedValue = 7000,
         MissingValue,
+        //IO errors
+        FilesystemError,
+        FileNotFound,
         //nullptr
         NullPointerException = std::numeric_limits<u32>::max()
         

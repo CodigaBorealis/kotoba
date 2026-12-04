@@ -3,9 +3,11 @@
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Systems/Persistency/Types.hpp"
+#include "Kotoba/Systems/Resources/Filesystem/ByteReader.hpp"
 #include <cstring>
 #include <span>
 #include <vector>
+
 namespace Kotoba::Persistence{
 
     inline void appendU8(std::vector<u8>& out, u8 value){

@@ -5,6 +5,7 @@
 #include "Kotoba/Systems/Persistency/Types.hpp"
 #include "Kotoba/Systems/Platform/TimeInfo.hpp"
 #include "Kotoba/Systems/Resources/Filesystem/NativeFilesystem.hpp"
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -49,32 +50,47 @@ namespace Kotoba{
 
         std::optional<SaveSlotData> SaveSlotManager::loadSlot(const std::filesystem::path& location, u32 slotIndex) const{
 
-            auto target = slotPath(location, slotIndex);
+            const auto target = slotPath(location, slotIndex);
 
             if(!filesystem.exists(target)) return std::nullopt;
 
-            SaveSlotData data{};
+            const auto rawOpt = filesystem.readBytes(target);
 
-           // codec.decode(std::string_view typeId, std::span<const u8> bytes)
+            if(!rawOpt) return std::nullopt;
+
+            const auto& raw = *rawOpt;
+
+            const std::span<const u8> fileSpan{reinterpret_cast<const u8*>(raw.data()), raw.size()};
+
+            auto data = saveSlotEncoder.decode(fileSpan);
+
+            if(!data) return std::nullopt;
+    
+            for(const auto& [key, entry] : data->globals){
+
+                std::any decodedValue = codec.decode(entry.typeID, std::span<const u8>{entry.data});
+
+                if(!decodedValue.has_value()) return std::nullopt;
+            }
 
             return data;
         }
 
-        bool SaveSlotManager::deleteSlot(const std::filesystem::path& location, u32 slotIndex){
+        bool SaveSlotManager::deleteSlot(const std::filesystem::path& location, u32 slotIndex) const{
 
             auto target = slotPath(location, slotIndex);
 
             return filesystem.remove(target);
         }   
 
-        std::vector<SaveSlotData> SaveSlotManager::listSlots(const std::filesystem::path& location,u32 maxSlots) const{
+        std::vector<SaveSlotData> SaveSlotManager::listSlots(const std::filesystem::path& location, u32 maxSlots) const{
 
             std::vector<SaveSlotData> slots{};
 
             slots.reserve(maxSlots);
 
             //All savefiles must be kept inside the same folder and be numbered consecutively
-            for(usize x = 0; x < maxSlots; x ++){
+            for(u32 x = 0; x < maxSlots; x ++){
 
                 auto slot = loadSlot(location, x);
 
@@ -85,4 +101,4 @@ namespace Kotoba{
 
             return slots;
         }
-}
+    }

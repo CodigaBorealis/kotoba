@@ -21,20 +21,23 @@ namespace Kotoba{
             saveManager(filesystem, codec, systemClock)
             {}        
         
-        SaveSlotManager& saveData(){
+        bool createSave(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, std::string note = {});
 
-            return saveManager;
-        }
+        std::vector<SaveSlotData> listSaves(const std::filesystem::path& location, u32 maxSlots) const;
 
-        SharedData& globalData(){
+        std::string loadSave(const std::filesystem::path& location, u32 slotIndex);
 
-            return globalVariables;
+        bool deleteSave(const std::filesystem::path& location, u32 slotIndex) const;
+
+        SharedData& globalVariables(){
+
+            return sharedData;
         }
         
         private:
 
         GlobalVariableCodec codec;
         SaveSlotManager saveManager;
-        SharedData globalVariables;
+        SharedData sharedData;
     };
 }

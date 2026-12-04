@@ -44,6 +44,7 @@ add_executable(Kotoba
     src/GlobalVariablesCodec.cpp
     src/SaveSlotManager.cpp
     src/SaveSlotEncoder.cpp
+    src/PersistencySubsystem.cpp
     main.cpp
 )
 

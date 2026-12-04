@@ -1,6 +1,7 @@
 #pragma once
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
+#include "Kotoba/Systems/Resources/Filesystem/ByteReader.hpp"
 #include <filesystem>
 #include <optional>
 #include <utility>
@@ -33,12 +34,17 @@ namespace Kotoba{
         //Write operations
         bool append(const std::filesystem::path& file, std::string_view data);//Appends data to the given file
         bool overwrite(const std::filesystem::path& file, std::string_view data);//Overwrites the file with the given data
+        
+        std::string getFileContents(const std::filesystem::path& file) const;
 
         const std::filesystem::path& root() const{
 
             return virtualRoot;
         }
         
+        std::optional<std::vector<u8>> readBytes(const std::filesystem::path& file);
+        std::string readString(const std::filesystem::path& file);
+
         private:
 
         bool safePath(const std::filesystem::path& path) const;//to avoid touching arbitrary files outside the game folder

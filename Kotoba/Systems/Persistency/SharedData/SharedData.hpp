@@ -18,6 +18,13 @@ namespace Kotoba{
 
         public:
 
+        void setAny(std::string key, std::any value){
+
+            if(!value.has_value()) return;
+
+            data[std::move(key)] = std::move(value);
+        }
+
         template<PrimitiveData T>
 
         /*

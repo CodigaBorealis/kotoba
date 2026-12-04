@@ -1,6 +1,13 @@
 #include "Kotoba/Systems/Resources/Filesystem/NativeFilesystem.hpp"
+#include "Kotoba/Core/ErrorCode.hpp"
+#include "Kotoba/Core/Exception.hpp"
+#include "Kotoba/Systems/Resources/Filesystem/ByteReader.hpp"
+#include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <optional>
+#include <vector>
 
 namespace Kotoba{
     /**
@@ -187,5 +194,45 @@ namespace Kotoba{
         return stream.good();
 
     }
+
+    std::string NativeFilesystem::getFileContents(const std::filesystem::path& file) const{
+
+        auto resolved{resolve(file)};
+
+        if(!resolved || !std::filesystem::exists(*resolved)) throw Kotoba::IOException("File not found: " + resolved->string(), ErrorCode::FileNotFound);
+
+        std::ifstream stream{*resolved, std::ios::binary};
+    
+        if(!stream.is_open()) throw Kotoba::IOException("Failed to open a file: " + resolved->string(), ErrorCode::FilesystemError);
+
+        return std::string{ std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
+    }
+
+    std::optional<std::vector<u8>> NativeFilesystem::readBytes(const std::filesystem::path& file){
+
+        std::string data = getFileContents(file);
+
+        if(data.empty()) return std::nullopt;
+
+        std::vector<u8> bytes(data.size());
+
+        std::memcpy(bytes.data(), data.data(), data.size());
+
+        return bytes;
+    }
+
+    std::string NativeFilesystem::readString(const std::filesystem::path& file){
+
+        const std::string raw = getFileContents(file);
+
+        ByteReader reader{std::span<const u8>{reinterpret_cast<const u8*>(raw.data()),raw.size()},0};
+
+        std::string decoded{};
+
+        if(!reader.readString(decoded)) throw Kotoba::IOException("Failed to read length-prefixed string from file: " + file.string(), ErrorCode::FilesystemError);
+
+        return decoded;
+    }
+
     
 }
