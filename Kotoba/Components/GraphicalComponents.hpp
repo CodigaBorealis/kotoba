@@ -56,6 +56,7 @@ namespace Kotoba{
         f32 fontSize{24};
         f32 spacing{1};
         ResourceID resourceID{0};
+        Color color{255, 255, 255, 255};
     };
 
     /*

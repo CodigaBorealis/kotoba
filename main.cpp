@@ -1,6 +1,5 @@
 #include "Kotoba/Kotoba.hpp"
-#include "Kotoba/Prefab/Audio/MusicEmitter.hpp"
-#include "Kotoba/Prefab/Audio/SoundEmitter.hpp"
+#include "Kotoba/Prefab/UI/Button.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include <iostream>
 
@@ -28,12 +27,14 @@ int main(){
         auto musicID = resourceSystem.resources().loadMusic("Downloads/bgm.ogg");
         auto fontID = resourceSystem.resources().loadFont("Downloads/font.ttf");
 
+        auto windowSize = engine.window().getSize();
+
         Kotoba::Sprite spritePrefab{
 
             textureID,
-            {100.0f, 100.0f},
-            {500, 500},
-            Kotoba::Color{255, 0, 0, 255}
+            {0, 0},
+            {10, 10},
+            Kotoba::Color{255, 255, 255, 255}
         };
 
         Kotoba::Label labelPrefab{
@@ -52,10 +53,23 @@ int main(){
             true
         };
 
+        Kotoba::Textbox textboxPrefab{
+
+            fontID,
+            {0,50},
+            {500,500},
+            "hello world",
+            23
+        };
+
+        textboxPrefab.textColor.data = Kotoba::Color{100,255,255,255};
+        textboxPrefab.boxColor.data = Kotoba::Color{255,0,255,255};
+
         Kotoba::Scene::Entity spriteEntity = spritePrefab.spawn(*scene);
         Kotoba::Scene::Entity labelEntity = labelPrefab.spawn(*scene);
         Kotoba::Scene::Entity musicEntity = musicPrefab.spawn(*scene);
 
+        Kotoba::Scene::Entity textboxEntity = textboxPrefab.spawn(*scene);
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&engine](){

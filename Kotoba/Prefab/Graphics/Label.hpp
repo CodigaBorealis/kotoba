@@ -14,19 +14,19 @@ namespace Kotoba{
         public:
         
         TransformComponent transform{{0.0f, 0.0f}, {1.0f, 1.0f}, 0.0f};
-        ColorComponent color{{0, 0, 0, 255}};
         std::string text{"Text"};
         f32 fontSize{24.0f};
         f32 spacing{1};
+        Color color{255, 255, 255, 255};
         bool hasFont{false};
         ResourceID font{}; 
 
         Label() = default;
 
-        Label(ResourceID font, std::string text, Vec2f position = {0.0f, 0.0f}, float size = 24.0f, Color textColor = {0, 0, 0, 255})
+        Label(ResourceID font, std::string text, Vec2f position = {0.0f, 0.0f}, float size = 24.0f, Color color = {0, 0, 0, 255})
             :
             transform(position, {1.0f, 1.0f}, 0.0f),
-            color(textColor),
+            color(color),
             text(std::move(text)),
             fontSize(size),
             font(font),
@@ -39,9 +39,8 @@ namespace Kotoba{
             self = scene.create();
 
             scene.add<TransformComponent>(self, transform);
-            scene.add<ColorComponent>(self, color);
 
-            if(hasFont) scene.add<TextComponent>(self, TextComponent{text, fontSize, spacing, font});
+            if(hasFont) scene.add<TextComponent>(self, TextComponent{text, fontSize, spacing, font, color});
             
             return self;
         }

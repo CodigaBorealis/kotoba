@@ -20,28 +20,32 @@ namespace Kotoba{
         
         scene->forEachEntity([&](Scene::Entity entity) {
 
-            bool hasGraphics{false};
-            DrawCommand command{};
+            DrawCommand base{};
 
             if(auto* transform = scene->get<TransformComponent>(entity)){
 
-                hasGraphics = true;
-                command.position = transform->position;
-                command.scale = transform->scale;
-                command.rotation = transform->rotation;
-                command.origin = transform->origin;
+                base.position = transform->position;
+                base.scale = transform->scale;
+                base.rotation = transform->rotation;
+                base.origin = transform->origin;
             }
 
             if(auto* color = scene->get<ColorComponent>(entity)){
 
-                hasGraphics = true;
-                command.tint = color->data;
+                base.tint = color->data;
             }
 
-            if(auto* geometry = scene->get<GeometryComponent>(entity)){
+            if(auto* renderStyle = scene->get<RenderStyleComponent>(entity)){
+            
 
-                hasGraphics = true;
+                base.outlineOnly = renderStyle->style == RenderStyleComponent::RenderStyle::Outline;
+                base.outlineColor = renderStyle->color;
                 
+            }
+            if(auto* geometry = scene->get<GeometryComponent>(entity)){
+                
+                DrawCommand command = base;
+
                 command.drawable = std::visit([](const auto& shape) -> Drawable{
 
                     return shape;
@@ -55,11 +59,13 @@ namespace Kotoba{
                     command.size.x = rect->dimensions.x;
                     command.size.y = rect->dimensions.y;
                 }
+
+                result.push_back(std::move(command));
             }
 
             if(auto* texture = scene->get<TextureComponent>(entity)){
 
-                hasGraphics = true;
+                DrawCommand command = base;
 
                 auto tex = resources.getTexture(texture->resourceID);
 
@@ -71,37 +77,29 @@ namespace Kotoba{
                     command.size.y = tex->height();
                 }
 
-            }
+                result.push_back(std::move(command));
 
-            if(auto* renderStyle = scene->get<RenderStyleComponent>(entity)){
-            
-                hasGraphics = true;
-
-
-                command.outlineOnly = renderStyle->style == RenderStyleComponent::RenderStyle::Outline;
-                command.outlineColor = renderStyle->color;
-                
             }
 
             if(auto* text = scene->get<TextComponent>(entity)){
 
-                hasGraphics = true;
+                DrawCommand command = base;
 
+                command.tint = text->color;
+                
                 command.drawable = TextCommand{
                     text->text,
                     resources.getFont(text->resourceID),
                     text->fontSize,
                     text->spacing
                 };
-            }
 
-            if(!hasGraphics) return;
+                result.push_back(std::move(command));
+            }
             
-            result.push_back(std::move(command));
         });
 
         return result;
-
     }
 
 }
