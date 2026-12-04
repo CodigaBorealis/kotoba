@@ -1,6 +1,7 @@
 #include "Kotoba/Kotoba.hpp"
 #include "Kotoba/Prefab/UI/Button.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
+#include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
 
 int main(){
@@ -9,6 +10,7 @@ int main(){
 
         Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{}};
 
+        
         Kotoba::Engine engine{config};
         
         //engine.persistency().globalVariables().set("opening_message", std::string{"hello everynyan"});

@@ -4,6 +4,7 @@
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"
+#include <raylib.h>
 
 namespace Kotoba{
 
@@ -253,7 +254,7 @@ namespace Kotoba{
         
         if(!IsWindowReady()) throw InitializationException("Window has not been initialized", ErrorCode::WindowNotInitialized);
 
-        return {static_cast<u32>(::GetScreenHeight()), static_cast<u32>(GetScreenWidth())};
+        return {static_cast<u32>(::GetScreenWidth()), static_cast<u32>(GetScreenHeight())};
     }
     /**
     - Checks whether the window was resized on the current frame.
@@ -343,6 +344,8 @@ namespace Kotoba{
     void Window::addFlags(Flag flags){
 
         impl->flags = static_cast<Flag>(static_cast<u32>(impl->flags) | static_cast<u32>(flags));
+
+        if(!::IsWindowReady()) ::SetConfigFlags(impl->toRaylibFlags(impl->flags));;
     }
     /**
     - Removes one or more flags from the current window flag mask.
@@ -351,6 +354,8 @@ namespace Kotoba{
     void Window::removeFlags(Flag flags){
 
         impl->flags = static_cast<Flag>(static_cast<u32>(impl->flags) & ~static_cast<u32>(flags));
+
+        if(!::IsWindowReady()) ::SetConfigFlags(impl->toRaylibFlags(impl->flags));;
     }
     /**
     - Checks whether all bits in the specified flag mask are set.
