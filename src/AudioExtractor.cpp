@@ -1,8 +1,8 @@
 #include "Kotoba/Systems/Audio/AudioExtractor.hpp"
 #include "Kotoba/Components/AudioComponents.hpp"
+#include "Kotoba/Systems/Audio/Types.hpp"
 #include "Kotoba/Systems/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
-
 namespace Kotoba{
     /**
     - Scans entities in a scene and builds audio commands from their
@@ -17,56 +17,65 @@ namespace Kotoba{
 
         scene->forEachEntity([&](Scene::Entity entity){
 
-            bool hasAudio{false};
+            AudioResource data{};
 
-            AudioCommand command{};
+            if(auto* music = scene->get<MusicComponent>(entity)) data = resources.getMusic(music->resourceID);
 
-            if(auto* music = scene->get<MusicComponent>(entity)){
+            if(auto* sound = scene->get<SoundComponent>(entity)) data = resources.getSound(sound->resourceID);
 
-                hasAudio = true;
-                command.data = resources.getMusic(music->resourceID);
-            }
+            if(std::holds_alternative<std::monostate>(data)) return;
 
-            if(auto* sound = scene->get<SoundComponent>(entity)){
+            auto make = [&](CommandType type){
 
-                hasAudio = true;
-                command.data = resources.getSound(sound->resourceID);
-            }
+                AudioCommand command{};
+                command.type = type;
+                command.data = data;
+                return command;
+            };
 
             if(auto* playback = scene->get<AudioPlaybackComponent>(entity)){
 
-                hasAudio = true;
-                command.looping = playback->looping;
-                command.state = playback->state;
-                command.play = playback->shouldPlay;
+                if(playback->shouldPlay){
+
+                    auto command = make(CommandType::Play);
+
+                    command.looping = playback->looping;
+
+                    result.push_back(std::move(command));
+
+                    playback->shouldPlay = false;
+                }
             }
 
             if(auto* volume = scene->get<AudioVolumeComponent>(entity)){
 
-                hasAudio = true;
+                auto command = make(CommandType::Volume);
+
                 command.volume = volume->volume;
+
+                result.push_back(std::move(command));
             }
 
             if(auto* pitch = scene->get<AudioPitchComponent>(entity)){
 
-                hasAudio = true;
-                command.pitch = pitch->pitch;
-            }
+                auto command = make(CommandType::Pitch);
 
+                command.pitch = pitch->pitch;
+
+                result.push_back(std::move(command));
+            }
 
             if(auto* pan = scene->get<AudioPanComponent>(entity)){
 
-                    hasAudio = true;
-                    command.pan = pan->pan;
+                auto command = make(CommandType::Pan);
+
+                command.pan = pan->pan;
+
+                result.push_back(std::move(command));
             }
-
-            if(!hasAudio) return;
-
-            result.push_back(std::move(command));
         });
 
         return result;
-
     }
 
 }

@@ -186,6 +186,7 @@ namespace Kotoba{
             handle = ::LoadSound(this->src.c_str());
 
             if(handle.frameCount == 0) throw ResourceException("Failed to load sound: " + this->src.string(), ErrorCode::ResourceLoadFailed);
+            
         }
 
         static bool supportedSoundFormat(const std::string& extension){

@@ -20,7 +20,7 @@ namespace Kotoba{
         Pan
     };
 
-    using AudioResource = std::variant<std::shared_ptr<Sound>, std::shared_ptr<Music>>;
+    using AudioResource = std::variant<std::shared_ptr<Sound>, std::shared_ptr<Music>, std::monostate>;
 
     struct AudioCommand{
 

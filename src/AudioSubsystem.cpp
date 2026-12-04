@@ -16,13 +16,5 @@ namespace Kotoba{
 
         plyer.submitBatch(audioCommands);
         plyer.execute();
-
-        scene->forEachEntity([this, &scene](Scene::Entity entity){
-
-                if(auto* playback = scene->get<AudioPlaybackComponent>(entity)){
-
-                    if(playback->shouldPlay) playback->shouldPlay = false;
-                }
-            });
     }
 }

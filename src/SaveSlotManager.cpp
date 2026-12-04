@@ -10,7 +10,13 @@
 #include <vector>
 
 namespace Kotoba{
-
+    /**
+    - Resolves and validates the filesystem path for a save slot file.
+    - @param location Base directory path for save slots.
+    - @param slotIndex Target save slot number.
+    - @return Resolved path to `saveSlot_<slotIndex>.save`.
+    - @throws IOException If the resolved path falls outside the project root.
+    */
     std::filesystem::path SaveSlotManager::slotPath(const std::filesystem::path& location, u32 slotIndex) const{
 
             auto target = location / ("saveSlot_" + std::to_string(slotIndex) + ".save");
@@ -21,7 +27,16 @@ namespace Kotoba{
 
             return *resolvedPath;
         }
-
+        /**
+        - Serializes and writes a save slot containing current global variables and metadata.
+        - Creates the save file if absent, or overwrites it if it already exists.
+        - @param location Base directory path for save slots.
+        - @param slotIndex Target save slot number.
+        - @param sceneId Active scene identifier recorded in the save slot.
+        - @param globalEntries Shared variable store whose entries are encoded into the save.
+        - @param note Optional descriptive note stored with the save slot.
+        - @return True if encoding and writing succeeded, false otherwise.
+        */
         bool SaveSlotManager::saveSlot(const std::filesystem::path& location, u32 slotIndex, std::string_view sceneId, const SharedData& globalEntries, std::string note){
 
             auto target = slotPath(location, slotIndex);
@@ -47,7 +62,13 @@ namespace Kotoba{
 
             return filesystem.overwrite(target, payload);
         }   
-
+        /**
+        - Reads, decodes, and validates a save slot from disk.
+        - Verifies that every stored global variable can be decoded with its registered type ID.
+        - @param location Base directory path for save slots.
+        - @param slotIndex Target save slot number.
+        - @return Decoded SaveSlotData if present and valid, or std::nullopt otherwise.
+        */
         std::optional<SaveSlotData> SaveSlotManager::loadSlot(const std::filesystem::path& location, u32 slotIndex) const{
 
             const auto target = slotPath(location, slotIndex);
@@ -75,14 +96,26 @@ namespace Kotoba{
 
             return data;
         }
-
+        /**
+        - Removes a save slot file from the filesystem.
+        - @param location Base directory path for save slots.
+        - @param slotIndex Target save slot number.
+        - @return True if the file was removed, false otherwise.
+        */
         bool SaveSlotManager::deleteSlot(const std::filesystem::path& location, u32 slotIndex) const{
 
             auto target = slotPath(location, slotIndex);
 
             return filesystem.remove(target);
         }   
-
+        /**
+        - Loads consecutive save slots from index `0` up to `maxSlots - 1`.
+        - Skips missing or invalid slots rather than aborting the scan.
+        - @param location Base directory path containing consecutive save slot files.
+        - @param maxSlots Number of consecutive slot indices to inspect starting at 0.
+        - @return Vector of successfully loaded SaveSlotData entries.
+        - @note assumes the slots are contained in the same directory and have consecutive indices
+        */
         std::vector<SaveSlotData> SaveSlotManager::listSlots(const std::filesystem::path& location, u32 maxSlots) const{
 
             std::vector<SaveSlotData> slots{};

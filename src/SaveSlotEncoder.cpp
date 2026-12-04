@@ -5,7 +5,13 @@
 #include <span>
 
 namespace Kotoba{
-
+    /**
+    - Encodes a save slot structure into a little-endian binary byte stream.
+    - Writes a 12-byte header (`KTSV`, schema version, header size), slot metadata,
+    - and a length-prefixed globals table.
+    - @param slot Save slot data to serialize.
+    - @return Encoded byte vector on success, or std::nullopt if encoding fails.
+    */
     std::optional<std::vector<u8>> SaveSlotEncoder::encode(const SaveSlotData& slot) const{
     
         constexpr u8 kMagic[4] = {'K', 'T', 'S', 'V'};
@@ -40,7 +46,11 @@ namespace Kotoba{
 
         return buf;
     }
-
+    /**
+    - Appends a 32-bit unsigned integer in little-endian byte order.
+    - @param out Target byte buffer.
+    - @param value 32-bit unsigned value to write.
+    */
     void SaveSlotEncoder::writeU32LE(std::vector<u8>& out, u32 value){
 
         out.push_back(static_cast<u8>(value & 0xFFu));
@@ -48,7 +58,11 @@ namespace Kotoba{
         out.push_back(static_cast<u8>((value >> 16) & 0xFFu));
         out.push_back(static_cast<u8>((value >> 24) & 0xFFu));
     }
-
+    /**
+    - Appends a 64-bit unsigned integer in little-endian byte order.
+    - @param out Target byte buffer.
+    - @param value 64-bit unsigned value to write.
+    */
     void SaveSlotEncoder::writeU64LE(std::vector<u8>& out, u64 value){
 
         for(i32 shift = 0; shift < 64; shift += 8){
@@ -56,18 +70,35 @@ namespace Kotoba{
             out.push_back(static_cast<u8>((value >> shift) & 0xFFu));
         }
     }
-
+    /**
+    - Appends raw bytes from a pointer into the output buffer.
+    - @param out Target byte buffer.
+    - @param ptr Pointer to source bytes.
+    - @param count Number of bytes to copy from ptr.
+    */
     void SaveSlotEncoder::writeBytes(std::vector<u8>& out, const u8* ptr, size_t count){
 
         out.insert(out.end(), ptr, ptr + count);
     }
-
+        /**
+        - Writes a string prefixed by its 32-bit little-endian byte length.
+        - @param out Target byte buffer.
+        - @param str String view to serialize.
+        */
     void SaveSlotEncoder::writeString(std::vector<u8>& out, std::string_view str){
 
         writeU32LE(out, static_cast<u32>(str.size()));
         writeBytes(out, reinterpret_cast<const u8*>(str.data()), str.size());
     }
-
+    /**
+    - Decodes a little-endian save slot byte span into a SaveSlotData structure.
+    - Validates the `KTSV` magic bytes, expected 12-byte header size, schema version 1,
+    - metadata fields, and globals table entries before returning the decoded slot.
+    - @param fileBytes Raw save file bytes to parse.
+    - @return Populated SaveSlotData if valid, or std::nullopt if malformed,
+    - truncated, or unsupported.
+    - @note Only schema version 1 is currently accepted.
+    */
     std::optional<SaveSlotData> SaveSlotEncoder::decode(std::span<const u8> fileBytes) const{
         
         constexpr u8 kExpectedMagic[4] = {'K', 'T', 'S', 'V'};

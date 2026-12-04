@@ -1,3 +1,5 @@
+#include "Kotoba/Components/AudioComponents.hpp"
+#include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include <iostream>
 
@@ -36,7 +38,7 @@ int main(){
         Kotoba::GeometryComponent rect{Kotoba::Rectangle{{1000,1000}}};
         Kotoba::AudioPlaybackComponent playback{Kotoba::PlaybackState::Playing, false, true};
         Kotoba::MusicComponent musicComp{musicID};
-        Kotoba::AudioVolumeComponent volume{100};
+        Kotoba::AudioVolumeComponent volume{1};
 
         Kotoba::Point point{{0,0}};
         Kotoba::Color color2{255, 0, 255, 255};
@@ -104,7 +106,6 @@ int main(){
         
         engine.run([&engine](Kotoba::Seconds){
 
-            //std::cout << "application has been running for: " << engine.time().clock().unscaledElapsedTime() << " seconds\n";
 
         }, Kotoba::Seconds{1}, 10);
 

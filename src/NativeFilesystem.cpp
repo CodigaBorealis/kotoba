@@ -194,7 +194,13 @@ namespace Kotoba{
         return stream.good();
 
     }
-
+    /**
+    - Loads a file contents onto memory
+    - @param file Path to the target file
+    - @return A string containing the data inside the file
+    - @throws IOException if the file is not found or cannot be opened
+    - @note should be avoided on large files
+    */
     std::string NativeFilesystem::getFileContents(const std::filesystem::path& file) const{
 
         auto resolved{resolve(file)};
@@ -207,7 +213,12 @@ namespace Kotoba{
 
         return std::string{ std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
     }
-
+    /**
+    - Loads the raw bytes of a file into memory
+    - @param file Path to the target file
+    - @return a vector containing the bytes of the file on sucess or a std::nullopt on fail
+    - @note loads the entire file into memory when extracting the contents
+    */
     std::optional<std::vector<u8>> NativeFilesystem::readBytes(const std::filesystem::path& file){
 
         std::string data = getFileContents(file);
@@ -220,7 +231,13 @@ namespace Kotoba{
 
         return bytes;
     }
-
+    /**
+    - Reads a 32-bit length-prefixed string from a file
+    - @param file Path to the target file
+    - @return a string containing the data
+    - @throw IOException if the string cannot be read
+    - @note loads the entire file into memory when extracting the contents
+    */
     std::string NativeFilesystem::readString(const std::filesystem::path& file){
 
         const std::string raw = getFileContents(file);
