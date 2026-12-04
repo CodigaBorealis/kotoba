@@ -17,7 +17,7 @@ namespace Kotoba{
 
         TimeInfo& systemClock(){
             
-            return TimeInfo;
+            return timeInfo;
 
         }
 
@@ -29,7 +29,7 @@ namespace Kotoba{
         private:
 
         SystemInfo systemInfo{};
-        TimeInfo TimeInfo{};
+        TimeInfo timeInfo{};
         EnvInfo envInfo{};
     };
 

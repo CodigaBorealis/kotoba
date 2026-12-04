@@ -9,7 +9,7 @@ int main(){
 
         Kotoba::Engine engine{config};
         
-        engine.globalContext().set("opening_message", std::string{"Hello everynyan\n"});
+        auto data = engine.persistency().saveData().loadSlot("/home/xd", 0);
 
         auto& resourceSystem = engine.resources();
         
@@ -77,6 +77,7 @@ int main(){
         [&engine](){
 
             std::cout << "SWAPING\n";
+            engine.persistency().saveData().saveSlot("/home/xd", 0, engine.scene().currentSceneID(), engine.persistency().globalData());
             engine.scene().swap("second");
         });
 
@@ -85,7 +86,7 @@ int main(){
         ),
         [&engine](){
 
-            const auto* message = engine.globalContext().getPtr<std::string>("opening_message");
+            const auto* message = engine.persistency().globalData().getPtr<std::string>("opening_message");
 
             if(!message) return;
 
@@ -98,7 +99,6 @@ int main(){
         ),
         [&engine](){
             std::cout << "Right mouse clicked!\n";
-            engine.scene().swap("main");
         });
         
         engine.run([&engine](Kotoba::Seconds){

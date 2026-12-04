@@ -19,13 +19,18 @@ namespace Kotoba{
         explicit PersistencySubsystem(NativeFilesystem& filesystem, TimeInfo& systemClock)
             :
             saveManager(filesystem, codec, systemClock)
-            {}
+            {}        
         
-        bool createSave(const std::filesystem::path& location, u32 slotIndex, std::string currentScene);
-        std::optional<std::string> loadSave(const std::filesystem::path& location, u32 slotIndex);
-        bool deleteSave(const std::filesystem::path& location, u32 slotIndex);
-        std::vector<SaveSlotData> listSaves(const std::filesystem::path& location, u32 maxSlots);
+        SaveSlotManager& saveData(){
 
+            return saveManager;
+        }
+
+        SharedData& globalData(){
+
+            return globalVariables;
+        }
+        
         private:
 
         GlobalVariableCodec codec;

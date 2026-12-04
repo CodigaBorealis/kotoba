@@ -20,9 +20,5 @@ namespace Kotoba{
         u64 cpuCount() const;
         u64 ram() const;
         u64 availableRam() const;
-
-        private:
-
-
     };  
 }

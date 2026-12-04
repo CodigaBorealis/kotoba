@@ -150,7 +150,7 @@ namespace Kotoba{
     - Returns a reference to the shared persistent data store.
     - @return Reference to the SharedData global context.
     */
-    PersistencySubsystem& Engine::globalData(){
+    PersistencySubsystem& Engine::persistency(){
 
         return impl->persistency;
     }

@@ -41,7 +41,7 @@ namespace Kotoba{
             const auto& bytes = *bytesOpt;
 
             const std::string_view payload{reinterpret_cast<const char*>(bytes.data()), bytes.size()};
-            
+
             if(!filesystem.exists(target)) return filesystem.create(target, payload);
 
             return filesystem.overwrite(target, payload);
@@ -55,7 +55,7 @@ namespace Kotoba{
 
             SaveSlotData data{};
 
-            //deserialize
+           // codec.decode(std::string_view typeId, std::span<const u8> bytes)
 
             return data;
         }

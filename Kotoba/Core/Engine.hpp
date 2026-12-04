@@ -39,7 +39,7 @@ namespace Kotoba{
         AudioSubsystem& audio();
         InputSubsystem& input();
         TimeSubsystem& time();
-        PersistencySubsystem& globalData();
+        PersistencySubsystem& persistency();
         PlatformSubsystem& os();
 
         private:

@@ -32,6 +32,11 @@ namespace Kotoba{
         SceneCreationFailed,
         //Value errors
         InvalidArgument = 5000,
+        //Memory errors
+        BufferCorruption = 6000,
+        //Serialization errors
+        UnexpectedValue = 7000,
+        MissingValue,
         //nullptr
         NullPointerException = std::numeric_limits<u32>::max()
         

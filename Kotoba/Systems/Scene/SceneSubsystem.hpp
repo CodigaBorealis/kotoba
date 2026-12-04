@@ -50,6 +50,11 @@ namespace Kotoba{
             return manager.currentScene();
         }
 
+        const std::string& currentSceneID() const{
+
+            return currentSceneName;
+        }
+        
         private:
 
         std::string currentSceneName{};

@@ -38,11 +38,12 @@ add_executable(Kotoba
     src/SceneSubsystem.cpp
     src/SceneManager.cpp
     src/DiffChecker.cpp
-    src/PlatformSubsystem.cpp
     src/SystemInfoLinux.cpp
     src/TimeInfo.cpp
-    src/EnvInfo.cpp
     src/EnvInfoLinux.cpp
+    src/GlobalVariablesCodec.cpp
+    src/SaveSlotManager.cpp
+    src/SaveSlotEncoder.cpp
     main.cpp
 )
 

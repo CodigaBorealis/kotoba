@@ -108,4 +108,11 @@ namespace Kotoba{
 
         using Exception::Exception;
     };
+
+    class SerializationException : Exception{
+
+        public:
+
+        using Exception::Exception;
+    };
 }
