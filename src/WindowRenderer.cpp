@@ -185,7 +185,8 @@ namespace Kotoba{
 
 
             ::Rectangle source{0,0, static_cast<f32>(cmd->width()), static_cast<f32>(cmd->height())};
-            ::Rectangle destination{data.position.x, data.position.y, cmd->width() * data.scale.x, cmd->height() * data.scale.y};
+            
+            ::Rectangle destination{data.position.x, data.position.y, data.size.x * data.scale.x, data.size.y * data.scale.y};
 
             ::DrawTexturePro(cmd->native(), source, destination, data.origin, data.rotation, data.tint);
         }

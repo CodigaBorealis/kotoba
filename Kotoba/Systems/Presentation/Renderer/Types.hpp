@@ -121,6 +121,7 @@ namespace Kotoba{
         Vec2f position{0, 0};
         Vec2f scale{1, 1};
         Vec2f origin{0, 0};
+        Vec2f size{0, 0};
         Color tint{255, 255, 255, 255};
         Color outlineColor{255, 0, 0, 255};
         f32 rotation{0};

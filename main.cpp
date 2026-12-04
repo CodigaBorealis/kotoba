@@ -35,7 +35,7 @@ int main(){
         Kotoba::Circle circle{100.0f};
         Kotoba::Color color{0,0,0,255};
         Kotoba::TransformComponent transform{{100, 100}, {1, 1}, 0.f};
-        Kotoba::GeometryComponent rect{Kotoba::Rectangle{{1000,1000}}};
+        Kotoba::GeometryComponent rect{Kotoba::Rectangle{{500,500}}};
         Kotoba::AudioPlaybackComponent playback{Kotoba::PlaybackState::Playing, false, true};
         Kotoba::MusicComponent musicComp{musicID};
         Kotoba::AudioVolumeComponent volume{1};

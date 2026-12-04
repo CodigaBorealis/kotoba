@@ -1,7 +1,9 @@
 #include "Kotoba/Systems/Presentation/Renderer/RenderExtractor.hpp"
+#include "Kotoba/Systems/Presentation/Renderer/Types.hpp"
 #include "Kotoba/Systems/Resources/ResourceManager/ResourceLoader.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Components/GraphicalComponents.hpp"
+#include <variant>
 
 namespace Kotoba{
     /**
@@ -44,12 +46,30 @@ namespace Kotoba{
                     return shape;
 
                 },geometry->data);
+                
+                //Used to override the resulting size of a texture when rendering it inside a rectangle
+                //Drawing textures inside a shape is only supported for rectangles
+                if(auto* rect  = std::get_if<Rectangle>(&command.drawable)){
+
+                    command.size.x = rect->dimensions.x;
+                    command.size.y = rect->dimensions.y;
+                }
             }
 
             if(auto* texture = scene->get<TextureComponent>(entity)){
 
                 hasGraphics = true;
-                command.drawable = resources.getTexture(texture->resourceID);
+
+                auto tex = resources.getTexture(texture->resourceID);
+
+                command.drawable = tex;
+
+                if(command.size.x == 0 && command.size.y == 0){
+
+                    command.size.x = tex->width();
+                    command.size.y = tex->height();
+                }
+
             }
 
             if(auto* renderStyle = scene->get<RenderStyleComponent>(entity)){
