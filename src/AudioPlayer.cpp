@@ -67,7 +67,7 @@ namespace Kotoba{
 
             if(!sound || !sound->isValid()) throw AudioException("Cannot play sound resource", ErrorCode::NullPointerException);
             
-            ::PlaySound(sound->native());            
+            ::PlaySound(sound->native());
         }
         /**
         - Stops a music stream and removes it from the active stream list.
@@ -264,7 +264,7 @@ namespace Kotoba{
     - @param command AudioCommand to append to the queue.
     */
     void AudioPlayer::submit(AudioCommand command){
-
+        
         impl->queuedCommands.push_back(std::move(command));
     }
     /**

@@ -61,7 +61,10 @@ namespace Kotoba{
         }
 
     }
-
+    /**
+    - Returns the operating system name from `/etc/os-release`.
+    - @return Parsed `NAME` field if present, or `"Linux"` as a fallback.
+    */
     std::string SystemInfo::os() const{
 
         std::ifstream file("/etc/os-release");
@@ -84,7 +87,10 @@ namespace Kotoba{
 
         return "Linux";
     }
-
+    /**
+    - Returns the kernel release string on Linux.
+    - @return Kernel release from `uname`, or an empty string on failure.
+    */
     std::string SystemInfo::osVersion() const{
 
         utsname uts{};
@@ -93,7 +99,10 @@ namespace Kotoba{
 
         return uts.release;
     }
-
+    /**
+    - Returns the CPU architecture name on Linux.
+    - @return Machine architecture from `uname`, or an empty string on failure.
+    */
     std::string SystemInfo::cpuArquitecture() const{
 
         utsname uts{};
@@ -102,7 +111,10 @@ namespace Kotoba{
 
         return uts.machine;
     }
-
+    /**
+    - Returns the system host name on Linux.
+    - @return Host name from `gethostname`, or an empty string on failure.
+    */
     std::string SystemInfo::hostName() const{
 
         char buf[256]{};
@@ -113,7 +125,11 @@ namespace Kotoba{
 
         return buf;
     }
-
+    /**
+    - Returns the current user's account name on Linux.
+    - Checks the password entry for the effective UID first, then the `USER` environment variable.
+    - @return Account name, or an empty string if unavailable.
+    */
     std::string SystemInfo::username() const{
 
         if(const passwd* pw = getpwuid(geteuid()); pw && pw->pw_name) return pw->pw_name;
@@ -122,7 +138,10 @@ namespace Kotoba{
         
         return {};
     }
-
+    /**
+    - Returns the node name of the machine on Linux.
+    - @return Node name from `uname`, falling back to `hostName()` if `uname` fails.
+    */
     std::string SystemInfo::computerName() const{
 
         utsname uts{};
@@ -131,7 +150,10 @@ namespace Kotoba{
 
         return uts.nodename;
     }
-
+    /**
+    - Returns the active locale identifier without its character encoding suffix.
+    - @return Locale string before `.` from `LC_ALL`, `LC_MESSAGES`, or `LANG`, or empty if unset.
+    */
     std::string SystemInfo::locale() const{
 
         std::string raw = rawLocaleString();
@@ -140,7 +162,10 @@ namespace Kotoba{
         
         return raw;
     }
-
+    /**
+    - Returns the primary language subtag from the current locale.
+    - @return Substring before `_` or `-` in `locale()`, or the full locale if no separator exists.
+    */
     std::string SystemInfo::language() const{
 
         std::string loc = locale();
@@ -149,7 +174,11 @@ namespace Kotoba{
 
         return sep == std::string::npos ? loc : loc.substr(0, sep);
     }
-
+    /**
+    - Returns the active time zone identifier on Linux.
+    - Checks `TZ` first, then extracts the zone name after `/zoneinfo/` from `/etc/localtime`.
+    - @return Time zone identifier, or an empty string if it cannot be determined.
+    */
     std::string SystemInfo::timeZone() const{
 
         if(const char* tz = std::getenv("TZ"); tz && *tz != '\0') return tz;
@@ -170,19 +199,28 @@ namespace Kotoba{
 
         return {};
     }
-
+    /**
+    - Returns the number of online logical processors on Linux.
+    - @return Logical CPU count, or `0` if `_SC_NPROCESSORS_ONLN` is unavailable.
+    */
     u64 SystemInfo::cpuCount() const{
 
         long count = sysconf(_SC_NPROCESSORS_ONLN);
 
         return count > 0 ? static_cast<u64>(count) : 0;
     }
-
+    /**
+    - Returns total physical memory in bytes from `/proc/meminfo`.
+    - @return Total RAM in bytes (`MemTotal` converted from KiB), or `0` on failure.
+    */
     u64 SystemInfo::ram() const{
 
         return readMeminfoKb("MemTotal:");
     }
-
+    /**
+    - Returns available physical memory in bytes from `/proc/meminfo`.
+    - @return Available RAM in bytes (`MemAvailable` converted from KiB), or `0` on failure.
+    */
     u64 SystemInfo::availableRam() const{
         
         return readMeminfoKb("MemAvailable:");

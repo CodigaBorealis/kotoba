@@ -25,12 +25,19 @@ namespace Kotoba{
         }
 
     } 
-
+    /**
+    - Returns the operating system name on Windows.
+    - @return Always returns `"Windows"`.
+    */
     std::string SystemInfo::os() const{
 
         return "Windows";
     }
-
+    /**
+    - Returns the Windows major, minor, and build version string.
+    - Queries `RtlGetVersion` from `ntdll.dll` to avoid manifest-based version lies.
+    - @return Version formatted as `major.minor.build`, or an empty string on failure.
+    */
     std::string SystemInfo::osVersion() const{
 
         using RtlGetVersionFn = LONG(WINAPI*)(PRTL_OSVERSIONINFOW);
@@ -56,7 +63,10 @@ namespace Kotoba{
 
         return {};
     }
-
+    /**
+    - Returns the native CPU architecture name on Windows.
+    - @return `"x86_64"`, `"arm64"`, `"x86"`, `"arm"`, or `"unknown"`.
+    */
     std::string SystemInfo::cpuArquitecture() const{
 
         SYSTEM_INFO si{};
@@ -72,7 +82,10 @@ namespace Kotoba{
             default: return "unknown";
         }
     }
-
+    /**
+    - Returns the DNS host name of the Windows computer.
+    - @return UTF-8 encoded DNS host name, or an empty string on failure.
+    */
     std::string SystemInfo::hostName() const{
 
         DWORD size = 0;
@@ -89,7 +102,10 @@ namespace Kotoba{
 
         return wideToUtf8(buf);
     }
-
+    /**
+    - Returns the name of the user logged into the current thread on Windows.
+    - @return UTF-8 encoded user name, or an empty string on failure.
+    */
     std::string SystemInfo::username() const{
 
         DWORD size = 0;
@@ -106,7 +122,10 @@ namespace Kotoba{
 
         return wideToUtf8(buf);
     }
-
+    /**
+    - Returns the NetBIOS computer name on Windows.
+    - @return UTF-8 encoded NetBIOS name, falling back to `hostName()` if unavailable.
+    */
     std::string SystemInfo::computerName() const{
 
         DWORD size = 0;
@@ -123,7 +142,10 @@ namespace Kotoba{
 
         return wideToUtf8(buf);
     }
-
+    /**
+    - Returns the active user locale name on Windows.
+    - @return UTF-8 locale tag (such as `en-US`), or an empty string on failure.
+    */
     std::string SystemInfo::locale() const{
 
         wchar_t buf[LOCALE_NAME_MAX_LENGTH]{};
@@ -134,7 +156,10 @@ namespace Kotoba{
 
         return wideToUtf8(std::wstring_view(buf, static_cast<size_t>(len - 1)));
     }
-
+    /**
+    - Returns the primary language subtag from the Windows user locale.
+    - @return Substring before `-` in `locale()`, or the full locale if no hyphen is present.
+    */
     std::string SystemInfo::language() const{
 
         std::string loc = locale();
@@ -143,7 +168,11 @@ namespace Kotoba{
 
         return pos == std::string::npos ? loc : loc.substr(0, pos);
     }
-
+    /**
+    - Returns the active Windows time zone identifier.
+    - Prefers the registry time zone key name when set, falling back to the standard name.
+    - @return UTF-8 time zone name, or an empty string on failure.
+    */
     std::string SystemInfo::timeZone() const{
 
         DYNAMIC_TIME_ZONE_INFORMATION dtzi{};
@@ -159,7 +188,10 @@ namespace Kotoba{
 
         return wideToUtf8(dtzi.StandardName);
     }
-
+    /**
+    - Returns the number of logical processors in the native system on Windows.
+    - @return Logical CPU count.
+    */
     u64 SystemInfo::cpuCount() const{
 
         SYSTEM_INFO si{};
@@ -168,7 +200,10 @@ namespace Kotoba{
 
         return static_cast<u64>(si.dwNumberOfProcessors);
     }
-
+    /**
+    - Returns total physical memory in bytes on Windows.
+    - @return Total physical RAM in bytes, or `0` on failure.
+    */
     u64 SystemInfo::ram() const{
 
         MEMORYSTATUSEX mem{};
@@ -179,7 +214,10 @@ namespace Kotoba{
 
         return static_cast<u64>(mem.ullTotalPhys);
     }
-
+    /**
+    - Returns available physical memory in bytes on Windows.
+    - @return Available physical RAM in bytes, or `0` on failure.
+    */
     u64 SystemInfo::availableRam() const{
 
         MEMORYSTATUSEX mem{};

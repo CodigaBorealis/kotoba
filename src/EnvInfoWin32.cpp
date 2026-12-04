@@ -11,7 +11,11 @@
 namespace Kotoba {
 
     namespace{
-
+        /**
+        - Converts a UTF-16 wide string view to a UTF-8 narrow string.
+        - @param wstr Wide string view to convert.
+        - @return UTF-8 encoded string, or an empty string on empty input or conversion failure.
+        */
         std::string wideToUtf8(std::wstring_view wstr){
 
             if(wstr.empty()) return {};
@@ -26,7 +30,11 @@ namespace Kotoba {
 
             return out;
         }
-
+        /**
+        - Converts a UTF-8 string view to a UTF-16 wide string.
+        - @param string UTF-8 string view to convert.
+        - @return UTF-16 wide string, or an empty string on empty input or conversion failure.
+        */
         std::wstring utf8ToWide(std::string_view string){
 
             if(string.empty()) return {};
@@ -41,7 +49,11 @@ namespace Kotoba {
 
             return out;
         }
-
+        /**
+        - Resolves a Windows Known Folder to a UTF-8 path string and frees the allocated buffer.
+        - @param folderId Windows `KNOWNFOLDERID` identifier to query.
+        - @return UTF-8 path string, or an empty string if retrieval or conversion fails.
+        */
         std::string knownFolderUtf8(REFKNOWNFOLDERID folderId){
 
             PWSTR rawPath = nullptr;
@@ -56,32 +68,50 @@ namespace Kotoba {
         }
 
     }
-
+    /**
+    - Returns the current user's profile directory path on Windows.
+    - @return UTF-8 path to `FOLDERID_Profile`, or an empty string on failure.
+    */
     std::string EnvInfo::homeDirectory() const{
 
         return knownFolderUtf8(FOLDERID_Profile);
     }
-
+    /**
+    - Returns the user's Documents directory path on Windows.
+    - @return UTF-8 path to `FOLDERID_Documents`, or an empty string on failure.
+    */
     std::string EnvInfo::documentsDirectory() const{
 
         return knownFolderUtf8(FOLDERID_Documents);
     }
-
+    /**
+    - Returns the user's Desktop directory path on Windows.
+    - @return UTF-8 path to `FOLDERID_Desktop`, or an empty string on failure.
+    */
     std::string EnvInfo::desktopDirectory() const{
 
         return knownFolderUtf8(FOLDERID_Desktop);
     }
-
+    /**
+    - Returns the user's roaming application data directory path on Windows.
+    - @return UTF-8 path to `FOLDERID_RoamingAppData`, or an empty string on failure.
+    */
     std::string EnvInfo::applicationDataDirectory() const{
 
         return knownFolderUtf8(FOLDERID_RoamingAppData);
     }
-
+    /**
+    - Returns the user's local application data directory path on Windows.
+    - @return UTF-8 path to `FOLDERID_LocalAppData`, or an empty string on failure.
+    */
     std::string EnvInfo::applicationConfigDirectory() const{
 
         return knownFolderUtf8(FOLDERID_LocalAppData);
     }
-
+    /**
+    - Returns the normalized temporary directory path on Windows.
+    - @return UTF-8 normalized path from `GetTempPathW`, or an empty string on failure.
+    */
     std::string EnvInfo::temporaryDirectory() const{
 
         wchar_t buf[MAX_PATH]{};
@@ -94,7 +124,11 @@ namespace Kotoba {
 
         return wideToUtf8(p.lexically_normal().wstring());
     }
-
+    /**
+    - Returns the directory containing the running executable on Windows.
+    - Grows the buffer dynamically if the path exceeds `MAX_PATH`.
+    - @return UTF-8 path to the executable's parent directory, or an empty string on failure.
+    */
     std::string EnvInfo::executableDirectory() const{
 
         std::wstring buf(MAX_PATH, L'\0');
@@ -118,7 +152,11 @@ namespace Kotoba {
 
         return wideToUtf8(exePath.parent_path().wstring());
     }
-
+    /**
+    - Returns the value of a named environment variable on Windows.
+    - @param name UTF-8 name of the environment variable to look up.
+    - @return UTF-8 environment variable value, or an empty string if unset or on failure.
+    */
     std::string EnvInfo::getEnvironmentVariable(std::string_view name) const{
 
         const std::wstring wname = utf8ToWide(name);

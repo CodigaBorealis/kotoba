@@ -9,3 +9,4 @@
 #include "Systems/Input/InputSubsystem.hpp"
 #include "Systems/Persistency/PersistencySubsystem.hpp"
 #include "Systems/Audio/AudioSubsystem.hpp"
+#include "Systems/Platform/PlatformSubsystem.hpp"
