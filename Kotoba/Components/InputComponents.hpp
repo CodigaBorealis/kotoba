@@ -13,6 +13,11 @@ namespace Kotoba{
         std::vector<InputDevice::InputSignal> watchedSignals{};
         std::vector<InputDevice::Binding> bindings{};
         std::vector<InputDevice::Event> eventQueue{};
+
+        void addBinding(InputDevice::Condition condition, InputDevice::Action action){
+
+        bindings.emplace_back(InputDevice::Binding{std::move(condition), std::move(action)});
+    }
         
     };
 
