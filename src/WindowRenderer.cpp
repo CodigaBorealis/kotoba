@@ -1,12 +1,16 @@
 #include "Kotoba/Systems/Presentation/Renderer/WindowRenderer.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
+#include "Kotoba/Math/Constants.hpp"
 #include "Kotoba/Math/Rect.hpp"
+#include "Kotoba/Math/Vec.hpp"
 #include "Kotoba/Systems/Presentation/Renderer/Types.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Resources.hpp"
+#include "Kotoba/Systems/Presentation//Renderer/Transform.hpp"
 #include <iterator>
+#include <utility>
 
 namespace Kotoba{
 
@@ -22,7 +26,7 @@ namespace Kotoba{
         ::RenderTexture2D canvas{};
         std::vector<DrawCommand> queuedCommands{};
         Color clearColor{0, 255, 0, 255};
-        Vec2f baseResolution{1280, 720};
+        Vec2i baseResolution{1280, 720};
         Vec2f renderTargetOffset{0, 0};
         f32 scale{1.0f};
 
@@ -33,13 +37,13 @@ namespace Kotoba{
         if(impl->canvas.id != 0) ::UnloadRenderTexture(impl->canvas);
     }
 
-    Renderer::Renderer(Window& window)
+    Renderer::Renderer(Window& window, Vec2i baseResolution)
         :
         impl(std::make_unique<Impl>(window))
         {
             Vec2u size = window.getSize();
-            impl->baseResolution = {static_cast<f32>(size.x), static_cast<f32>(size.y)};
-            impl->canvas = ::LoadRenderTexture(static_cast<i32>(size.x), static_cast<i32>(size.y));
+            impl->baseResolution = baseResolution;
+            impl->canvas = ::LoadRenderTexture(baseResolution.x, baseResolution.y);
         }
     /**
     - Enqueues a single draw command for rendering on the current frame.
@@ -70,6 +74,7 @@ namespace Kotoba{
     }
 
     namespace{
+        
         /**
         - Draws a point command at its position with the command tint color.
         - @param cmd Point geometry specification.
@@ -78,7 +83,10 @@ namespace Kotoba{
         void drawCommand(const Point& cmd, const DrawCommand& data){
 
 
-            ::DrawPixel(cmd.position.x, cmd.position.y, data.tint);
+            RendererUtils::drawWithTransform(data, [&](){
+
+                    ::DrawPixel(static_cast<int>(cmd.position.x), static_cast<int>(cmd.position.y), data.tint);
+                });        
         }
         /**
         - Draws a thick line segment using the command tint color.
@@ -87,7 +95,10 @@ namespace Kotoba{
         */
         void drawCommand(const Line& cmd, const DrawCommand& data){
 
-            ::DrawLineEx(cmd.start, cmd.end, cmd.thickness,data.tint);
+            RendererUtils::drawWithTransform(data, [&](){
+
+                ::DrawLineEx(cmd.start, cmd.end, cmd.thickness,data.tint);
+            });
         }
         /**
         - Draws a filled or outlined circle at the command's position.
@@ -96,14 +107,17 @@ namespace Kotoba{
         */
         void drawCommand(const Circle& cmd, const DrawCommand& data){
 
-            if(data.outlineOnly){
+            RendererUtils::drawWithTransform(data, [&](){
 
-                ::DrawCircleLines(data.position.x, data.position.y, cmd.radius, data.tint);
+                if(data.outlineOnly){
 
-            }else{
+                    ::DrawCircleLines(0, 0, cmd.radius, data.tint);
 
-                ::DrawCircle(data.position.x, data.position.y, cmd.radius, data.tint);
-            }
+                }else{
+
+                    ::DrawCircle(0, 0, cmd.radius, data.tint);
+                }
+            });
         }
         /**
         - Draws a filled or outlined triangle using the command tint color.
@@ -112,14 +126,18 @@ namespace Kotoba{
         */
         void drawCommand(const Triangle& cmd, const DrawCommand& data){
 
-            if(data.outlineOnly){
+            RendererUtils::drawWithTransform(data, [&](){
 
-                ::DrawTriangleLines(cmd.a, cmd.b, cmd.c, data.tint);
+                if(data.outlineOnly){
 
-            }else{
+                    ::DrawTriangleLines(cmd.a, cmd.b, cmd.c, data.tint);
 
-                ::DrawTriangle(cmd.a, cmd.b, cmd.c, data.tint);
-            }
+                }else{
+
+                    ::DrawTriangle(cmd.a, cmd.b, cmd.c, data.tint);
+
+                }
+            });
         }
         /**
         - Draws a filled or outlined rectangle transformed by position,
@@ -129,13 +147,19 @@ namespace Kotoba{
         */
         void drawCommand(const Rectangle& cmd, const DrawCommand& data){
 
+            const f32 w = static_cast<f32>(cmd.dimensions.x) * data.scale.x;
+            const f32 h = static_cast<f32>(cmd.dimensions.y) * data.scale.y;
+
             if(data.outlineOnly){
 
-                ::DrawRectangleLines(data.position.x, data.position.y, cmd.dimensions.x, cmd.dimensions.y, data.tint);
+                RendererUtils::drawWithTransform(data, [&](){
+
+                    ::DrawRectangleLinesEx({0.0f, 0.0f, static_cast<f32>(cmd.dimensions.x), static_cast<f32>(cmd.dimensions.y)}, 1.0f, data.tint);
+                });
 
             }else{
 
-                ::DrawRectanglePro({data.position.x, data.position.y, static_cast<f32>(cmd.dimensions.x), static_cast<f32>(cmd.dimensions.y)}, data.origin, data.rotation, data.tint);
+                ::DrawRectanglePro({data.position.x, data.position.y, w, h}, {data.origin.x * data.scale.x, data.origin.y * data.scale.y}, data.rotation, data.tint);
             }
         }
         /**
@@ -145,14 +169,17 @@ namespace Kotoba{
         */
         void drawCommand(const Ellipse& cmd, const DrawCommand& data){
 
-            if(data.outlineOnly){
+            RendererUtils::drawWithTransform(data, [&](){
 
-                ::DrawEllipseLines(data.position.x, data.position.y, cmd.radiusH, cmd.radiusV, data.tint);
+                if(data.outlineOnly){
 
-            }else{
+                    ::DrawEllipseLines(0, 0, cmd.radiusH, cmd.radiusV, data.tint);
 
-                ::DrawEllipse(data.position.x, data.position.y, cmd.radiusH, cmd.radiusV, data.tint);
-            }
+                }else{
+
+                    ::DrawEllipse(0, 0, cmd.radiusH, cmd.radiusV, data.tint);
+                }
+            });
         }
         /**
         - Draws a filled or outlined regular polygon at the command's
@@ -163,14 +190,17 @@ namespace Kotoba{
         */
         void drawCommand(const Polygon& cmd, const DrawCommand& data){
 
-            if(data.outlineOnly){
+            RendererUtils::drawWithTransform(data, [&](){
 
-                ::DrawPolyLines(data.position, cmd.sides, cmd.radius, data.rotation, data.tint);
+                if(data.outlineOnly){
 
-            }else{
+                    ::DrawPolyLines({0.0f, 0.0f}, cmd.sides, cmd.radius, cmd.rotation, data.tint);
 
-                ::DrawPoly(data.position, cmd.sides, cmd.radius, data.rotation, data.tint);
-            }
+                }else{
+                
+                    ::DrawPoly({0.0f, 0.0f}, cmd.sides, cmd.radius, cmd.rotation, data.tint);
+                }
+            });
         }
         /**
         - Draws a scaled and rotated Texture at the command's position and
@@ -183,12 +213,12 @@ namespace Kotoba{
 
             if(!cmd) throw GraphicsException("Renderer expected a Texture pointer, got nullptr", ErrorCode::NullPointerException);
 
-
-            ::Rectangle source{0,0, static_cast<f32>(cmd->width()), static_cast<f32>(cmd->height())};
-            
+            ::Rectangle source{0.0f, 0.0f, static_cast<f32>(cmd->width()), static_cast<f32>(cmd->height())};
             ::Rectangle destination{data.position.x, data.position.y, data.size.x * data.scale.x, data.size.y * data.scale.y};
+            
+            Vec2f scaledOrigin{data.origin.x * data.scale.x, data.origin.y * data.scale.y};
 
-            ::DrawTexturePro(cmd->native(), source, destination, data.origin, data.rotation, data.tint);
+            ::DrawTexturePro(cmd->native(), source, destination, scaledOrigin, data.rotation, data.tint);
         }
         /**
         - Draws a positioned, scaled, and rotated text string using the
@@ -203,7 +233,27 @@ namespace Kotoba{
 
             if(!cmd.font) throw GraphicsException("Renderer expected a Font pointer, got nullptr", ErrorCode::NullPointerException);
 
-            ::DrawTextPro(cmd.font->native(), cmd.text.c_str(), data.position, data.origin, data.rotation, cmd.fontSize, cmd.spacing, data.tint);
+            ::DrawTextPro(cmd.font->native(), cmd.text.c_str(), data.position, {data.origin.x * data.scale.x, data.origin.y * data.scale.y}, data.rotation, cmd.fontSize * data.scale.y, cmd.spacing * data.scale.x, data.tint);
+        }
+
+        std::pair<Vec2f, f32> computeViewportTransform(Window& window, Vec2i baseResolution){
+
+                Vec2u winSize = window.getSize();
+
+                if(winSize.x == 0 || winSize.y == 0 || baseResolution.x <= 0 || baseResolution.y <= 0) return {};
+                
+                f32 baseW = static_cast<f32>(baseResolution.x);
+                f32 baseH = static_cast<f32>(baseResolution.y);
+                f32 winW = static_cast<f32>(winSize.x);
+                f32 winH = static_cast<f32>(winSize.y);
+
+                f32 scale = std::min(winW / baseW, winH / baseH);
+                f32 scaledW = baseW * scale;
+                f32 scaledH = baseH * scale;
+
+                Vec2f offset{(winW - scaledW) * 0.5f,(winH - scaledH) * 0.5f};
+
+                return {offset, scale};
         }
     }
     /**
@@ -229,25 +279,43 @@ namespace Kotoba{
     */
     void Renderer::endFrame(){
 
+        auto viewPort = computeViewportTransform(impl->window, impl->baseResolution);
+
+        impl->renderTargetOffset = viewPort.first;
+
+        impl->scale = viewPort.second;
+
         ::EndTextureMode();
 
-        
         ::BeginDrawing();
             
         ::ClearBackground(impl->clearColor);
 
-        RectF source{0.0f, 0.0f, impl->baseResolution.x, -impl->baseResolution.y};//Canvas is flipped otherwise
+        RectF source{0.0f, 0.0f, static_cast<f32>(impl->baseResolution.x), static_cast<f32>(-impl->baseResolution.y)};//Canvas is flipped otherwise
 
-        RectF dest{impl->renderTargetOffset.x,
-             impl->renderTargetOffset.y,
-            impl->baseResolution.x * impl->scale,
-            impl->baseResolution.y * impl->scale
+        RectF dest{impl->renderTargetOffset.x, impl->renderTargetOffset.y, impl->baseResolution.x * impl->scale, impl->baseResolution.y * impl->scale
         };
 
         ::DrawTexturePro(impl->canvas.texture, source, dest, {0, 0}, 0.0f, {255, 255, 255, 255});
 
         ::EndDrawing();
+        
+    }
 
-        }
+    Vec2i Renderer::virtualResolution() const{
+
+        return impl->baseResolution;
+    }
+
+    Vec2f Renderer::renderOffset() const{
+
+        return impl->renderTargetOffset;
+    }
+
+    f32 Renderer::scale() const{
+
+        return impl->scale;
+    }
+
 
 }

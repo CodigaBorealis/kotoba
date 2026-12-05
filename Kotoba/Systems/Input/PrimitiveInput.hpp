@@ -10,7 +10,7 @@ namespace Kotoba{
 
         public:
 
-        void update();//Polls the frame
+        void update(Vec2f renderTargetOffset, f32 virtualScale);//Polls the frame
 
         const InputDevice::Event& getEvent();//Returns a snapshot with the information of everything that happened in the frame
         

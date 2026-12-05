@@ -42,6 +42,10 @@ namespace Kotoba{
                 base.outlineColor = renderStyle->color;
                 
             }
+
+            Vec2f geometrySize{0.0f, 0.0f};
+            bool hasRectSize{false};
+
             if(auto* geometry = scene->get<GeometryComponent>(entity)){
                 
                 DrawCommand command = base;
@@ -58,6 +62,9 @@ namespace Kotoba{
 
                     command.size.x = rect->dimensions.x;
                     command.size.y = rect->dimensions.y;
+
+                    geometrySize = command.size;
+                    hasRectSize = true;
                 }
 
                 result.push_back(std::move(command));
@@ -71,7 +78,11 @@ namespace Kotoba{
 
                 command.drawable = tex;
 
-                if(command.size.x == 0 && command.size.y == 0){
+                if(hasRectSize){
+
+                    command.size = geometrySize;
+                    
+                }else if(command.size.x == 0 && command.size.y == 0){
 
                     command.size.x = tex->width();
                     command.size.y = tex->height();

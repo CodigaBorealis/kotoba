@@ -4,23 +4,23 @@
 
 namespace Kotoba::Math{
 
-    constexpr f32 DegreesToRadians(f32 degrees){
+    inline constexpr f32 DegreesToRadians(f32 degrees){
 
         return degrees * (PI_F / 180.0f);
     }
 
-    constexpr f32 radiansToDegrees(f32 radians){
+    inline constexpr f32 radiansToDegrees(f32 radians){
 
         return radians * (180.0f / PI_F);
     }
 
-    constexpr f64 DegreesToRadians(f64 degrees){
+    inline constexpr f64 DegreesToRadians(f64 degrees){
 
-        return degrees * (PI / 180.0);
+        return degrees * (PI_ / 180.0);
     }   
     
-    constexpr f64 RadiansToDegrees(f64 radians){
+    inline constexpr f64 RadiansToDegrees(f64 radians){
 
-        return radians * (180.0 / PI);
+        return radians * (180.0 / PI_);
     }    
 }

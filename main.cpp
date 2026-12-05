@@ -1,14 +1,23 @@
+#include "Kotoba/Components/GraphicalComponents.hpp"
+#include "Kotoba/Components/InputComponents.hpp"
+#include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include "Kotoba/Prefab/UI/Button.hpp"
+#include "Kotoba/Systems/Input/EventDispatcher.hpp"
+#include "Kotoba/Systems/Input/Types.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
+#include <raylib.h>
+#include <variant>
 
 int main(){
 
         try{
 
-        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{}};
+        Kotoba::f32 speedMultiplier{1.0f};
+
+        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{.flags = Kotoba::Window::Flag::Resizable}};
 
         
         Kotoba::Engine engine{config};
@@ -18,6 +27,7 @@ int main(){
         auto& resourceSystem = engine.resources();
         
         engine.scene().create("main");
+        engine.scene().create("second");
 
         //engine.scene().swap("main");
 
@@ -35,7 +45,7 @@ int main(){
 
             textureID,
             {0, 0},
-            {10, 10},
+            {1000, 1000},
             Kotoba::Color{255, 255, 255, 255}
         };
 
@@ -64,47 +74,92 @@ int main(){
             23
         };
 
+        Kotoba::Button buttonPrefab{
+
+            textureID,
+            {200, 200},
+            {300, 300},
+            {255, 255, 255, 255}
+        };
+
+        buttonPrefab.font = fontID;
+        buttonPrefab.label = "this is a button";
+        buttonPrefab.hasText = true;
+        buttonPrefab.input.watchedSignals.push_back(Kotoba::InputDevice::Mouse::Button::Right);
+        
         textboxPrefab.textColor.data = Kotoba::Color{100,255,255,255};
         textboxPrefab.boxColor.data = Kotoba::Color{255,0,255,255};
 
         Kotoba::Scene::Entity spriteEntity = spritePrefab.spawn(*scene);
         Kotoba::Scene::Entity labelEntity = labelPrefab.spawn(*scene);
         Kotoba::Scene::Entity musicEntity = musicPrefab.spawn(*scene);
-
         Kotoba::Scene::Entity textboxEntity = textboxPrefab.spawn(*scene);
+        Kotoba::Scene::Entity buttonEntity = buttonPrefab.spawn(*scene);
+
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
-        [&engine](){
+        [&engine](const Kotoba::InputDevice::Event& event){
 
-            std::cout << "SWAPING\n";
-            engine.persistency().createSave("/home/xd", 0, engine.scene().currentSceneID(), "hello");
             engine.scene().swap("second");
+            engine.scene().erase("main");
         });
 
+        
         engine.input().dispatcher().bind(
-        Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
-        ),
-        [&engine](){
+        Kotoba::InputConditions::SignalDown(Kotoba::InputDevice::Mouse::Button::Left),
+        [&engine,  &labelPrefab](const Kotoba::InputDevice::Event& event){
 
-            const auto* message = engine.persistency().globalVariables().getPtr<std::string>("opening_message");
+            std::cout << "MOUSE POS: (" << event.mousePosition.x << ", " << event.mousePosition.y << ")\n";
+            
+            auto* text = labelPrefab.getComponent<Kotoba::TextComponent>();
 
-            if(!message) return;
+            static Kotoba::u32 count{4294967260};
 
-            std::cout << *message;
+            count += 10;
+            text->text = std::to_string(count);
 
         });
 
         engine.input().dispatcher().bind(
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
         ),
-        [&engine](){
-            std::cout << "Right mouse clicked!\n";
+        [&engine](const Kotoba::InputDevice::Event& event){
+
+ 
         });
-        
-        engine.run([&engine](Kotoba::Seconds){
+
+        auto* btn = scene->get<Kotoba::InputComponent>(buttonEntity);
+
+        btn->addBinding(
+            Kotoba::InputConditions::SignalDown(Kotoba::InputDevice::Mouse::Button::Left),
+            [&engine, &buttonPrefab, &scene, &buttonEntity](const Kotoba::InputDevice::Event& event) {
+                
+            auto* transform = scene->get<Kotoba::TransformComponent>(buttonEntity);
+            if (!transform) return;
+
+            transform->position.x += event.mouseDelta.x;
+            transform->position.y += event.mouseDelta.y;
+            }
+        );
 
 
-        }, Kotoba::Seconds{1}, 10);
+        btn->addBinding(
+            Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right),
+            [&engine, &buttonPrefab, &scene, &buttonEntity](const Kotoba::InputDevice::Event& event) {
+                
+            auto* transform = scene->get<Kotoba::TransformComponent>(buttonEntity);
+            if (!transform) return;
+
+            transform->position.x = 100;
+            transform->position.y = 10;
+            }
+        );
+        engine.run([&engine, &buttonPrefab](Kotoba::Seconds){
+
+            std::cout << "FRAMETIME: (" << engine.time().clock().deltaTime() << "\n";
+            
+
+        }, Kotoba::Seconds{0.2}, 100);
 
     }catch(const Kotoba::Exception& e){
 

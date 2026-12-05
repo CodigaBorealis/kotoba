@@ -2,7 +2,10 @@
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Systems/Input/Types.hpp"
+
 namespace Kotoba{
+    
+    namespace{
     
     // Compile-time arrays of all supported buttons for iteration
     constexpr std::array MOUSE_BUTTONS{
@@ -271,11 +274,19 @@ namespace Kotoba{
 
         return KEY_NULL;
     }
+
+    Vec2f toVirtualCoordinates(Vec2f screenPosition, Vec2f renderTargetOffset, f32 virtualScale){
+        
+        if(virtualScale <= 0.0f) return {0.0f, 0.0f};
+        
+        return{(screenPosition.x - renderTargetOffset.x) / virtualScale, (screenPosition.y - renderTargetOffset.y) / virtualScale};
+    }
+}
     /**
     - Polls mouse and keyboard states, updates button trackers, and records
     - active or clicked input events for the current frame.
     */
-    void Input::update(){
+    void Input::update(Vec2f renderTargetOffset, f32 virtualScale){
 
         frameEvents.clear();
 
@@ -284,9 +295,9 @@ namespace Kotoba{
         const Vector2 mousePos = ::GetMousePosition();
         const Vector2 mouseDelta = ::GetMouseDelta();
 
-        const Vec2i pos{static_cast<i32>(mousePos.x), static_cast<i32>(mousePos.y)};
-        const Vec2i delta{static_cast<i32>(mouseDelta.x), static_cast<i32>(mouseDelta.y)};
-
+        const Vec2f pos = toVirtualCoordinates({mousePos.x, mousePos.y}, renderTargetOffset, virtualScale);
+        const Vec2f delta = (virtualScale > 0.0f)? Vec2f{mouseDelta.x / virtualScale, mouseDelta.y / virtualScale} : Vec2f{0.0f, 0.0f};
+        
         for(auto btn : MOUSE_BUTTONS){
 
             auto& tracker = mouseTrackers[btn];
@@ -317,7 +328,22 @@ namespace Kotoba{
                 frameEvents.emplace_back(InputDevice::Event{key, buttonState, pos, delta});
             }
         }
+
+        if(frameEvents.empty()){
+            
+            InputDevice::ButtonState idleState{};
+            idleState.state = InputDevice::InputState::Up;
+
+            frameEvents.emplace_back(InputDevice::Event{
+                InputDevice::InputSignal{InputDevice::Mouse::Button::Left},
+                idleState,
+                pos,
+                delta
+            });
+        }
+        if(!frameEvents.empty()) currentEvent = frameEvents.back();
     }
+
     /**
     - Returns the most recently cached input event.
     - @return Const reference to the current InputDevice::Event.

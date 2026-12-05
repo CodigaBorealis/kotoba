@@ -102,6 +102,7 @@ namespace Kotoba{
             
         i32 sides{6};
         f32 radius{10};
+        f32 rotation{0};
     };
 
     struct TextCommand{

@@ -45,6 +45,9 @@ add_executable(Kotoba
     src/SaveSlotManager.cpp
     src/SaveSlotEncoder.cpp
     src/PersistencySubsystem.cpp
+    src/InputEventCollector.cpp
+    src/PointerHItTester.cpp
+    src/InputEventProcessor.cpp
     main.cpp
 )
 

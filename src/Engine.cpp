@@ -7,7 +7,6 @@
 #include "Kotoba/Systems/Resources/ResourceSubsystem.hpp"
 #include "Kotoba/Systems/Audio/AudioSubsystem.hpp"
 #include "Kotoba/Systems/Presentation/PresentationSubsystem.hpp"
-#include "Kotoba/Systems/Persistency/SharedData/SharedData.hpp"
 #include "Kotoba/Systems/Scene/SceneSubsystem.hpp"
 #include "Kotoba/Systems/Time/TimeSubsystem.hpp"
 
@@ -80,7 +79,7 @@ namespace Kotoba{
 
             impl->time.update();
 
-            impl->input.update(impl->scene.activeScene());
+            impl->input.update(impl->scene.activeScene(), impl->graphics.renderer().renderOffset(), impl->graphics.renderer().scale());
 
             updates = 0;
 
