@@ -84,12 +84,12 @@
 
         inline constexpr bool hitRectangle(const Rectangle& rect, Vec2f mouse){
 
-            const f32 halfW = static_cast<f32>(rect.dimensions.x) * 0.5f;
-            const f32 halfH = static_cast<f32>(rect.dimensions.y) * 0.5f;
+            const f32 w = static_cast<f32>(rect.dimensions.x);
+            const f32 h = static_cast<f32>(rect.dimensions.y);
 
-            if(halfW <= 0.0f || halfH <= 0.0f) return false;
+            if(w <= 0.0f || h <= 0.0f) return false;
 
-            return std::abs(mouse.x) <= halfW && std::abs(mouse.y) <= halfH;
+            return mouse.x >= 0.0f && mouse.x <= w && mouse.y >= 0.0f && mouse.y <= h;
         }
 
         inline constexpr bool hitEllipse(const Ellipse& ellipse, Vec2f mouse){

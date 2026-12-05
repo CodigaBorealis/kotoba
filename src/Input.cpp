@@ -296,9 +296,8 @@ namespace Kotoba{
         const Vector2 mouseDelta = ::GetMouseDelta();
 
         const Vec2f pos = toVirtualCoordinates({mousePos.x, mousePos.y}, renderTargetOffset, virtualScale);
-
-        const Vec2f delta = virtualScale > 0 ? toVirtualCoordinates({mouseDelta.x, mouseDelta.y}, renderTargetOffset, virtualScale) : Vec2f{0, 0};
-
+        const Vec2f delta = (virtualScale > 0.0f)? Vec2f{mouseDelta.x / virtualScale, mouseDelta.y / virtualScale} : Vec2f{0.0f, 0.0f};
+        
         for(auto btn : MOUSE_BUTTONS){
 
             auto& tracker = mouseTrackers[btn];
@@ -344,6 +343,7 @@ namespace Kotoba{
         }
         if(!frameEvents.empty()) currentEvent = frameEvents.back();
     }
+
     /**
     - Returns the most recently cached input event.
     - @return Const reference to the current InputDevice::Event.

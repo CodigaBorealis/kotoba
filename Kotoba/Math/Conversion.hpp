@@ -16,11 +16,11 @@ namespace Kotoba::Math{
 
     inline constexpr f64 DegreesToRadians(f64 degrees){
 
-        return degrees * (PI / 180.0);
+        return degrees * (PI_ / 180.0);
     }   
     
     inline constexpr f64 RadiansToDegrees(f64 radians){
 
-        return radians * (180.0 / PI);
+        return radians * (180.0 / PI_);
     }    
 }

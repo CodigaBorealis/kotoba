@@ -42,8 +42,7 @@ namespace Kotoba{
         Vec2f renderOffset() const;
         f32 scale() const;
         private:
-
-
+        
         struct Impl;
         std::unique_ptr<Impl> impl;
     

@@ -4,6 +4,7 @@
 #include "Kotoba/Components/TransformationComponents.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Math/Constants.hpp"
+#include "Kotoba/Math/Conversion.hpp"
 #include "Kotoba/Math/Geometry.hpp"
 #include "Kotoba/Math/Vec.hpp"
 namespace Kotoba{
@@ -31,15 +32,18 @@ namespace Kotoba{
             }
         }
         
-        constexpr f32 kMinScale = 1e-5f;
         
         Vec2f worldToLocal(Vec2f worldPos, const TransformComponent& transform){
+
+            constexpr f32 kMinScale = Math::MIN_FLOAT_32;
 
             const f32 tx = worldPos.x - transform.position.x;
             const f32 ty = worldPos.y - transform.position.y;
 
-            const f32 cosR = std::cos(-transform.rotation);
-            const f32 sinR = std::sin(-transform.rotation);
+            const f32 angleRad = Math::DegreesToRadians(-transform.rotation);
+
+            const f32 cosR = std::cos(angleRad);
+            const f32 sinR = std::sin(angleRad);
 
             const f32 rx = tx * cosR - ty * sinR;
             const f32 ry = tx * sinR + ty * cosR;
@@ -47,7 +51,7 @@ namespace Kotoba{
             const f32 sx = (std::abs(transform.scale.x) > kMinScale) ? transform.scale.x : kMinScale;
             const f32 sy = (std::abs(transform.scale.y) > kMinScale) ? transform.scale.y : kMinScale;
 
-            return Vec2f{rx / sx, ry / sy};
+            return Vec2f{(rx / sx) + transform.origin.x,(ry / sy) + transform.origin.y};
         }
     }
     

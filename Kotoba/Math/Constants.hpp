@@ -2,18 +2,13 @@
 #include <numbers>
 #include <limits>
 #include "Kotoba/Core/Types.hpp"
-//Undefine PI to prevent collisions with the PI constant.
-//WARNING: This also removes any previously defined PI macro.
-#ifdef PI
-#undef PI
-#endif
 
 namespace Kotoba::Math{
     //Math constants
     inline constexpr f64 EULER{std::numbers::e};//Euler's number
     inline constexpr f64 LOG_2_E{std::numbers::log2e};//Logarithm base 2 of euler's number
     inline constexpr f64 LOG_10_E{std::numbers::log10e};//Logarithm base 10 of euler's number
-    inline constexpr f64 PI{std::numbers::pi};//64 bit floating point version of pi
+    inline constexpr f64 PI_{std::numbers::pi};//64 bit floating point version of pi
     inline constexpr f32 PI_F{std::numbers::pi_v<f32>};//32 bit floating point version of pi
     inline constexpr f64 INV_PI{std::numbers::inv_pi};//Inverse of pi(1 / pi)
     inline constexpr f64 INV_SQRT_PI{std::numbers::inv_sqrtpi};//Reciprocal square root of pi
