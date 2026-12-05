@@ -2,11 +2,13 @@
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Math/Rect.hpp"
+#include "Kotoba/Math/Vec.hpp"
 #include "Kotoba/Systems/Presentation/Renderer/Types.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Resources.hpp"
 #include <iterator>
+#include <utility>
 
 namespace Kotoba{
 
@@ -22,7 +24,7 @@ namespace Kotoba{
         ::RenderTexture2D canvas{};
         std::vector<DrawCommand> queuedCommands{};
         Color clearColor{0, 255, 0, 255};
-        Vec2f baseResolution{1280, 720};
+        Vec2i baseResolution{1280, 720};
         Vec2f renderTargetOffset{0, 0};
         f32 scale{1.0f};
 
@@ -33,13 +35,13 @@ namespace Kotoba{
         if(impl->canvas.id != 0) ::UnloadRenderTexture(impl->canvas);
     }
 
-    Renderer::Renderer(Window& window)
+    Renderer::Renderer(Window& window, Vec2i baseResolution)
         :
         impl(std::make_unique<Impl>(window))
         {
             Vec2u size = window.getSize();
-            impl->baseResolution = {static_cast<f32>(size.x), static_cast<f32>(size.y)};
-            impl->canvas = ::LoadRenderTexture(static_cast<i32>(size.x), static_cast<i32>(size.y));
+            impl->baseResolution = baseResolution;
+            impl->canvas = ::LoadRenderTexture(baseResolution.x, baseResolution.y);
         }
     /**
     - Enqueues a single draw command for rendering on the current frame.
@@ -205,6 +207,26 @@ namespace Kotoba{
 
             ::DrawTextPro(cmd.font->native(), cmd.text.c_str(), data.position, data.origin, data.rotation, cmd.fontSize, cmd.spacing, data.tint);
         }
+
+        std::pair<Vec2f, f32> computeViewportTransform(Window& window, Vec2i baseResolution){
+
+                Vec2u winSize = window.getSize();
+
+                if(winSize.x == 0 || winSize.y == 0 || baseResolution.x <= 0 || baseResolution.y <= 0) return {};
+                
+                f32 baseW = static_cast<f32>(baseResolution.x);
+                f32 baseH = static_cast<f32>(baseResolution.y);
+                f32 winW = static_cast<f32>(winSize.x);
+                f32 winH = static_cast<f32>(winSize.y);
+
+                f32 scale = std::min(winW / baseW, winH / baseH);
+                f32 scaledW = baseW * scale;
+                f32 scaledH = baseH * scale;
+
+                Vec2f offset{(winW - scaledW) * 0.5f,(winH - scaledH) * 0.5f};
+
+                return {offset, scale};
+        }
     }
     /**
     - Dispatches all queued draw commands to the active canvas and clears
@@ -229,14 +251,19 @@ namespace Kotoba{
     */
     void Renderer::endFrame(){
 
+        auto viewPort = computeViewportTransform(impl->window, impl->baseResolution);
+
+        impl->renderTargetOffset = viewPort.first;
+
+        impl->scale = viewPort.second;
+
         ::EndTextureMode();
 
-        
         ::BeginDrawing();
             
         ::ClearBackground(impl->clearColor);
 
-        RectF source{0.0f, 0.0f, impl->baseResolution.x, -impl->baseResolution.y};//Canvas is flipped otherwise
+        RectF source{0.0f, 0.0f, static_cast<f32>(impl->baseResolution.x), static_cast<f32>(-impl->baseResolution.y)};//Canvas is flipped otherwise
 
         RectF dest{impl->renderTargetOffset.x,
              impl->renderTargetOffset.y,
@@ -247,10 +274,11 @@ namespace Kotoba{
         ::DrawTexturePro(impl->canvas.texture, source, dest, {0, 0}, 0.0f, {255, 255, 255, 255});
 
         ::EndDrawing();
+        
 
         }
 
-        Vec2f Renderer::virtualResolution() const{
+        Vec2i Renderer::virtualResolution() const{
 
             return impl->baseResolution;
         }

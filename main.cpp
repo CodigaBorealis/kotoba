@@ -103,7 +103,7 @@ int main(){
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&engine](const Kotoba::InputDevice::Event& event){
 
-            std::cout << "MOUSE POS: (" << event.mousePosition.x << ", " << event.mousePosition.y << ")\n";
+            engine.scene().swap("second");
         });
 
         engine.input().dispatcher().bind(
@@ -132,7 +132,7 @@ int main(){
 
         engine.run([&engine, &buttonPrefab](Kotoba::Seconds){
 
-            std::cout << "MOUSE POS: (" << engine.input().input().getEvent().mousePosition.x << ", " << engine.input().input().getEvent().mousePosition.y << ")\n";
+            std::cout << "MOUSE POS: (" << engine.input().inputEvents().input().getEvent().mousePosition.x << ", " << engine.input().inputEvents().input().getEvent().mousePosition.y << ")\n";
             
             auto* rect = std::get_if<Kotoba::Rectangle>(&buttonPrefab.geometry.data);
 

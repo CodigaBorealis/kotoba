@@ -60,8 +60,7 @@ namespace Kotoba{
         std::vector<InputDevice::Event> events{};
 
         events.swap(impl->queue);
-
-
+        
         for(const auto& event : events){
 
             for(const auto& binding : impl->bindings){

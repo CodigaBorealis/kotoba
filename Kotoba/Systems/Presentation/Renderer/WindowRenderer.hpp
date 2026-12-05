@@ -29,7 +29,7 @@ namespace Kotoba{
         };
 */
 
-        Renderer(Window& window);
+        Renderer(Window& window, Vec2i baseResolution = {1920, 1080});
         ~Renderer();
 
         void beginFrame();//Starts the drawing process
@@ -38,10 +38,11 @@ namespace Kotoba{
         void draw();//Draws all the queued commands, commands must be regenerated every frame
         void endFrame();//Finalizes the drawing process
 
-        Vec2f virtualResolution() const;
+        Vec2i virtualResolution() const;
         Vec2f renderOffset() const;
         f32 scale() const;
         private:
+
 
         struct Impl;
         std::unique_ptr<Impl> impl;
