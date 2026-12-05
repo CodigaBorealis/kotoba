@@ -250,4 +250,20 @@ namespace Kotoba{
 
         }
 
+        Vec2f Renderer::virtualResolution() const{
+
+            return impl->baseResolution;
+        }
+
+        Vec2f Renderer::renderOffset() const{
+
+            return impl->renderTargetOffset;
+        }
+
+        f32 Renderer::scale() const{
+
+            return impl->scale;
+        }
+
+
 }

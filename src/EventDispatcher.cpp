@@ -1,4 +1,5 @@
 #include "Kotoba/Systems/Input/EventDispatcher.hpp"
+#include "Kotoba/Components/InputComponents.hpp"
 #include "Kotoba/Systems/Input/Types.hpp"
 #include <vector>
 namespace Kotoba{
@@ -7,8 +8,8 @@ namespace Kotoba{
 
         struct Binding{
 
-            Condition condition{};
-            Action action{};
+            InputDevice::Condition condition{};
+            InputDevice::Action action{};
         };
 
         std::vector<Binding> bindings{};
@@ -27,7 +28,7 @@ namespace Kotoba{
     - @param condition Predicate evaluated against incoming input events.
     - @param action Callback invoked when condition returns true.
     */
-    void EventDispatcher::bind(Condition condition, Action action){
+    void EventDispatcher::bind(InputDevice::Condition condition, InputDevice::Action action){
 
         impl->bindings.push_back({std::move(condition), std::move(action)});
     }
@@ -75,4 +76,18 @@ namespace Kotoba{
         }
     }
 
+    void EventDispatcher::dispatchToEntity(Scene& scene, Scene::Entity entity,const InputDevice::Event& event){
+
+        auto* input = scene.get<InputComponent>(entity);
+
+        if(!input) return;
+
+        for(const auto& binding : input->bindings){
+
+            if(!binding.condition || ! binding.action) continue;
+
+            if(binding.condition(event)) binding.action(event);
+        }
+
+    }
 }

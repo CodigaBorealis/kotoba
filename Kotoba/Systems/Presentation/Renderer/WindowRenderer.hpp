@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include <vector>
+#include "Kotoba/Math/Vec.hpp"
 #include "Types.hpp"
 
 namespace Kotoba{
@@ -37,6 +38,9 @@ namespace Kotoba{
         void draw();//Draws all the queued commands, commands must be regenerated every frame
         void endFrame();//Finalizes the drawing process
 
+        Vec2f virtualResolution() const;
+        Vec2f renderOffset() const;
+        f32 scale() const;
         private:
 
         struct Impl;

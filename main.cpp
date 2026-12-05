@@ -1,14 +1,18 @@
+#include "Kotoba/Components/GraphicalComponents.hpp"
+#include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include "Kotoba/Prefab/UI/Button.hpp"
+#include "Kotoba/Systems/Input/EventDispatcher.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
+#include <variant>
 
 int main(){
 
         try{
 
-        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{}};
+        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{.flags = Kotoba::Window::Flag::Resizable}};
 
         
         Kotoba::Engine engine{config};
@@ -85,21 +89,35 @@ int main(){
         Kotoba::Scene::Entity musicEntity = musicPrefab.spawn(*scene);
         Kotoba::Scene::Entity textboxEntity = textboxPrefab.spawn(*scene);
         Kotoba::Scene::Entity buttonEntity = buttonPrefab.spawn(*scene);
-        engine.input().dispatcher().bind(
-        Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
+
+        buttonPrefab.input.bindings.push_back({Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&engine](const Kotoba::InputDevice::Event& event){
 
             std::cout << "SWAPING\n";
             engine.persistency().createSave("/home/xd", 0, engine.scene().currentSceneID(), "hello");
             engine.scene().swap("second");
-        });
-
+        }});
+        
         engine.input().dispatcher().bind(
-        Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Left
-        ),
+        Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Keyboard::Button::Space),
         [&engine](const Kotoba::InputDevice::Event& event){
 
             std::cout << "MOUSE POS: (" << event.mousePosition.x << ", " << event.mousePosition.y << ")\n";
+        });
+
+        engine.input().dispatcher().bind(
+        Kotoba::InputConditions::SignalDown(Kotoba::InputDevice::Mouse::Button::Left
+        ),
+        [&engine,  &labelPrefab](const Kotoba::InputDevice::Event& event){
+
+            std::cout << "MOUSE POS: (" << event.mousePosition.x << ", " << event.mousePosition.y << ")\n";
+            
+            auto* text = labelPrefab.getComponent<Kotoba::TextComponent>();
+
+            static Kotoba::u32 count{4294967260};
+
+            count += 10;
+            text->text = std::to_string(count);
 
         });
 
@@ -107,13 +125,20 @@ int main(){
         Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right
         ),
         [&engine](const Kotoba::InputDevice::Event& event){
-            std::cout << "Right mouse clicked!\n";
+
+ 
         });
         
-        engine.run([&engine](Kotoba::Seconds){
+        engine.run([&engine, &buttonPrefab](Kotoba::Seconds){
 
+            std::cout << "MOUSE POS: (" << engine.input().input().getEvent().mousePosition.x << ", " << engine.input().input().getEvent().mousePosition.y << ")\n";
+            
+            auto* rect = std::get_if<Kotoba::Rectangle>(&buttonPrefab.geometry.data);
 
-        }, Kotoba::Seconds{1}, 10);
+            if(!rect) return;
+
+            std::cout << "BUTTON RECTANGLE: (height: " << rect->dimensions.x << " , width:" << rect->dimensions.y << " , x: " << buttonPrefab.transform.position.x << " , y:" << buttonPrefab.transform.position.y << "\n";
+        }, Kotoba::Seconds{0.2}, 100);
 
     }catch(const Kotoba::Exception& e){
 

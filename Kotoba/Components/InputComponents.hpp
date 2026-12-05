@@ -11,14 +11,29 @@ namespace Kotoba{
     struct InputComponent{
 
         std::vector<InputDevice::InputSignal> watchedSignals{};
+        std::vector<InputDevice::Binding> bindings{};
         std::vector<InputDevice::Event> eventQueue{};
+        
+    };
 
-        void emit(const InputDevice::Event& event){
+    struct PointerTargetComponent{
 
-            eventQueue.push_back(event);
-        }
+        i32 priority{0};
+        bool enabled{true};
+        bool blocksPointer{true};
+    };
+
+    /*
+    *Represents a component that can modify the cursor pointer
+    */
+
+    struct PointerModifierComponent{
+
+        InputDevice::Mouse::MousePointerStyle style{InputDevice::Mouse::MousePointerStyle::Default};
     };
 
     template<> inline constexpr bool IsComponent<InputComponent> = true;
+    template<> inline constexpr bool IsComponent<PointerTargetComponent> = true;
+    template<> inline constexpr bool IsComponent<PointerModifierComponent> = true;
 
 }

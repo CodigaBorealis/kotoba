@@ -1,9 +1,7 @@
 #pragma once
-#include "Kotoba/Core/Types.hpp"
-#include "Kotoba/Systems/Input/PrimitiveInput.hpp"
+#include "Kotoba/Systems/Input/Types.hpp"
 #include <memory>
 #include <vector>
-#include <functional>
 
 namespace Kotoba{
 
@@ -11,18 +9,15 @@ namespace Kotoba{
 
         public:
 
-        using Condition = std::function<bool(const InputDevice::Event&)>;
-
-        using Action = std::function<void(const InputDevice::Event&)>;
-
         EventDispatcher();
         ~EventDispatcher();
 
-        void bind(Condition condition, Action action);
+        void bind(InputDevice::Condition condition, InputDevice::Action action);
 
         void submit(InputDevice::Event event);
         void submitBatch(std::vector<InputDevice::Event> events);
         void dispatch();
+        void dispatchToEntity(Scene& scene, Scene::Entity entity,const InputDevice::Event& event);
 
         private:
 
@@ -44,7 +39,7 @@ namespace Kotoba{
             }
         }
 
-        inline EventDispatcher::Condition SignalPressed(InputDevice::InputSignal signal){
+        inline InputDevice::Condition SignalPressed(InputDevice::InputSignal signal){
 
         return [signal = std::move(signal)](const InputDevice::Event& event){
 
@@ -54,7 +49,7 @@ namespace Kotoba{
         };
     }
 
-        inline EventDispatcher::Condition SignalDown(InputDevice::InputSignal signal){
+        inline InputDevice::Condition SignalDown(InputDevice::InputSignal signal){
 
             return [signal = std::move(signal)](const InputDevice::Event& event){
 
@@ -64,7 +59,7 @@ namespace Kotoba{
             };
         }
 
-        inline EventDispatcher::Condition SignalReleased(InputDevice::InputSignal signal){
+        inline InputDevice::Condition SignalReleased(InputDevice::InputSignal signal){
 
             return [signal = std::move(signal)](const InputDevice::Event& event){
                 
@@ -74,7 +69,7 @@ namespace Kotoba{
             };
         }
 
-        inline EventDispatcher::Condition SignalHeld(InputDevice::InputSignal signal, Seconds holdtime){
+        inline InputDevice::Condition SignalHeld(InputDevice::InputSignal signal, Seconds holdtime){
 
             return [signal = std::move(signal), holdtime](const InputDevice::Event& event){
 
@@ -84,7 +79,7 @@ namespace Kotoba{
             };
         }
             //Logical Combinators
-            inline EventDispatcher::Condition And(EventDispatcher::Condition c1, EventDispatcher::Condition c2){
+            inline InputDevice::Condition And(InputDevice::Condition c1, InputDevice::Condition c2){
 
                 return [c1, c2](const InputDevice::Event& event){
 
@@ -92,7 +87,7 @@ namespace Kotoba{
                 };
             }
 
-            inline EventDispatcher::Condition Or(EventDispatcher::Condition c1, EventDispatcher::Condition c2){
+            inline InputDevice::Condition Or(InputDevice::Condition c1, InputDevice::Condition c2){
 
                 return [c1, c2](const InputDevice::Event& event){
 
@@ -100,7 +95,7 @@ namespace Kotoba{
                 };
             }
 
-            inline EventDispatcher::Condition Not(EventDispatcher::Condition c){
+            inline InputDevice::Condition Not(InputDevice::Condition c){
 
                 return [c](const InputDevice::Event& event){
                     

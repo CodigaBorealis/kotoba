@@ -25,7 +25,7 @@ namespace Kotoba{
         Color data{255, 255, 255, 255};
     };
 
-    using GeometryVariant = std::variant<Point, Line, Circle, Rectangle, Ellipse, Polygon>;
+    using GeometryVariant = std::variant<Point, Line, Triangle, Circle, Rectangle, Ellipse, Polygon>;
 
     /*
     *Represents a component that can hold a drawable primitive geometrical shape

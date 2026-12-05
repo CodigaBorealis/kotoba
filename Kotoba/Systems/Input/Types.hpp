@@ -2,7 +2,8 @@
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Math/Vec.hpp"
 #include "Kotoba/Systems/Time/Types.hpp"
-#include <cstddef>
+#include "Kotoba/Systems/Scene/Scene.hpp"
+#include <functional>
 #include <variant>
 namespace Kotoba{
 
@@ -137,6 +138,21 @@ namespace Kotoba{
             Forward,
             Back,
         };
+
+        enum class MousePointerStyle : i32{
+
+            Default,
+            Arrow,
+            Ibeam,
+            Crosshair,
+            PointingHand,
+            HorizontalResize,
+            VerticalResize,
+            DiagonalDownwardsResize,
+            DiagonalUpwardsResize,
+            AllResize,
+            NotAllowed
+        };
     };
         enum class InputState{
 
@@ -159,10 +175,25 @@ namespace Kotoba{
 
             InputDevice::InputSignal signal{};
             InputDevice::ButtonState buttonState{};
-            Vec2i mousePosition{0, 0};
-            Vec2i mouseDelta{0, 0};
+            Vec2f mousePosition{0, 0};
+            Vec2f mouseDelta{0, 0};
         };
 
+        struct RoutedEvent{
+
+            Event input{};
+            Scene::Entity target{};
+        };
+
+        using Condition = std::function<bool(const Event&)>;
+        using Action = std::function<void(const Event&)>;
+
+        struct Binding{
+
+            Condition condition{};
+            Action action{};
+        };
+        
         struct InputSignalHash{
 
             usize operator()(const InputDevice::InputSignal& sig) const noexcept{
@@ -181,6 +212,5 @@ namespace Kotoba{
 
             }
         };
-
     };
 }
