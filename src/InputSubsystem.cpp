@@ -1,6 +1,7 @@
 #include "Kotoba/Systems/Input/InputSubsystem.hpp"
 #include "Kotoba/Components/GraphicalComponents.hpp"
 #include "Kotoba/Components/InputComponents.hpp"
+#include "Kotoba/Components/TransformationComponents.hpp"
 #include "Kotoba/Math/Constants.hpp"
 #include "Kotoba/Math/Geometry.hpp"
 #include "Kotoba/Systems/Input/Types.hpp"
@@ -103,7 +104,7 @@ namespace Kotoba {
                 if(event.buttonState.state != InputDevice::InputState::Up || event.buttonState.clicked){
 
                     if(auto target = hitTest(*scene, event.mousePosition)){
-                        
+
                         events.dispatchToEntity(*scene, *target, event);
                     }
                 }
@@ -156,17 +157,6 @@ namespace Kotoba {
 
         return result;
     }
-
-    bool InputSubsystem::isPointerTarget(Scene &scene, const Scene::Entity& entity, Vec2f mousePosition){
-
-        auto* target = scene.get<PointerTargetComponent>(entity);
-        auto* geometry = scene.get<GeometryComponent>(entity);
-
-        if(!target || !target->enabled || !geometry) return false;
-
-        return contains(*geometry, mousePosition);
-    }   
-
     namespace{
 
         constexpr ::MouseCursor toRaylib(InputDevice::Mouse::MousePointerStyle style){
@@ -189,7 +179,41 @@ namespace Kotoba {
 
             }
         }
+
+        constexpr f32 kMinScale = 1e-5f;
+        
+        Vec2f worldToLocal(Vec2f worldPos, const TransformComponent& transform) {
+
+        const f32 tx = worldPos.x - transform.position.x;
+        const f32 ty = worldPos.y - transform.position.y;
+
+        const f32 cosR = std::cos(-transform.rotation);
+        const f32 sinR = std::sin(-transform.rotation);
+
+        const f32 rx = tx * cosR - ty * sinR;
+        const f32 ry = tx * sinR + ty * cosR;
+
+        const f32 sx = (std::abs(transform.scale.x) > kMinScale) ? transform.scale.x : kMinScale;
+        const f32 sy = (std::abs(transform.scale.y) > kMinScale) ? transform.scale.y : kMinScale;
+
+        return Vec2f{rx / sx, ry / sy};
     }
+    }
+
+    bool InputSubsystem::isPointerTarget(Scene &scene, const Scene::Entity& entity, Vec2f mousePosition){
+
+        auto* target = scene.get<PointerTargetComponent>(entity);
+        auto* geometry = scene.get<GeometryComponent>(entity);
+
+        if(!target || !target->enabled || !geometry) return false;
+
+        Vec2f testPoint = mousePosition;
+
+        if(auto* transform = scene.get<TransformComponent>(entity)) testPoint = worldToLocal(mousePosition, *transform);
+
+        return contains(*geometry, testPoint);
+    }   
+    
     void InputSubsystem::setCursor(InputDevice::Mouse::MousePointerStyle style){
 
         ::SetMouseCursor(toRaylib(style));

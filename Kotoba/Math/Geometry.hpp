@@ -4,8 +4,7 @@
 #include "Vec.hpp"
 
  namespace Kotoba::Math{
- 
-    
+
         inline constexpr f32 kPointHitRadius = 4.0f;//click radius in pixels
     
         inline constexpr f32 cross2D(Vec2f u, Vec2f v){

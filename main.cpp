@@ -6,6 +6,7 @@
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
+#include <raylib.h>
 #include <variant>
 
 int main(){
@@ -40,7 +41,7 @@ int main(){
 
             textureID,
             {0, 0},
-            {10, 10},
+            {1000, 1000},
             Kotoba::Color{255, 255, 255, 255}
         };
 
@@ -72,8 +73,8 @@ int main(){
         Kotoba::Button buttonPrefab{
 
             textureID,
-            {100, 100},
             {200, 200},
+            {300, 300},
             {255, 255, 255, 255}
         };
 
@@ -128,7 +129,7 @@ int main(){
 
  
         });
-        
+
         engine.run([&engine, &buttonPrefab](Kotoba::Seconds){
 
             std::cout << "MOUSE POS: (" << engine.input().input().getEvent().mousePosition.x << ", " << engine.input().input().getEvent().mousePosition.y << ")\n";
@@ -138,6 +139,7 @@ int main(){
             if(!rect) return;
 
             std::cout << "BUTTON RECTANGLE: (height: " << rect->dimensions.x << " , width:" << rect->dimensions.y << " , x: " << buttonPrefab.transform.position.x << " , y:" << buttonPrefab.transform.position.y << "\n";
+
         }, Kotoba::Seconds{0.2}, 100);
 
     }catch(const Kotoba::Exception& e){
