@@ -14,6 +14,7 @@ namespace Kotoba{
         public:
         
         TransformComponent transform{{0.0f, 0.0f}, {1.0f, 1.0f}, 0.0f};
+        i32 zOrder{0};
         std::string text{"Text"};
         f32 fontSize{24.0f};
         f32 spacing{1};
@@ -39,6 +40,7 @@ namespace Kotoba{
             self = scene.create();
 
             scene.add<TransformComponent>(self, transform);
+            scene.add<LayerComponent>(self, zOrder);
 
             if(hasFont) scene.add<TextComponent>(self, TextComponent{text, fontSize, spacing, font, color});
             

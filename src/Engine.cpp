@@ -79,7 +79,7 @@ namespace Kotoba{
 
             impl->time.update();
 
-            impl->input.update(impl->scene.activeScene(), impl->graphics.renderer().renderOffset(), impl->graphics.renderer().scale());
+            impl->input.update(impl->scene.activeScene(), impl->graphics.renderer().renderOffset(), impl->graphics.renderer().scale(), impl->graphics.renderer().camera());
 
             updates = 0;
 

@@ -7,29 +7,12 @@
 namespace Kotoba{
 
     struct Window;
+    struct Camera;
 
     class Renderer{
         public:
-        //Commands
-/*Used somewhere else
-        struct RenderOrder{
-            
-            RenderOrder() = default;
 
-            constexpr RenderOrder(i32 layer, i32 Zindex, bool visible)
-                :
-                layer(layer),
-                Zindex(Zindex),
-                visible(visible)
-                {}
-
-            i32 layer{0};
-            i32 Zindex{0};
-            bool visible{true};
-        };
-*/
-
-        Renderer(Window& window, Vec2i baseResolution = {1920, 1080});
+        Renderer(Window& window, Vec2i baseResolution = {1080, 720});
         ~Renderer();
 
         void beginFrame();//Starts the drawing process
@@ -37,10 +20,15 @@ namespace Kotoba{
         void submitBatch(std::vector<DrawCommand> commands);//Submit a batch of draw commands, must be called before the frame starts or after it ends never in between
         void draw();//Draws all the queued commands, commands must be regenerated every frame
         void endFrame();//Finalizes the drawing process
-
+        
         Vec2i virtualResolution() const;
         Vec2f renderOffset() const;
         f32 scale() const;
+
+        void setCamera(const Camera& camera);
+        const Camera& camera()  const noexcept;
+        void enableCamera(bool enabled) noexcept;
+
         private:
         
         struct Impl;

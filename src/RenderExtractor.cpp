@@ -5,6 +5,7 @@
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Components/GraphicalComponents.hpp"
 #include <variant>
+#include <vector>
 
 namespace Kotoba{
     /**
@@ -17,6 +18,10 @@ namespace Kotoba{
     std::vector<DrawCommand> RenderExtractor::collectDrawCommands(Scene* scene){
         
         std::vector<DrawCommand> result{};
+
+        result.reserve(previousBatchSize);
+
+        bool hasLayers{false};  
         
         scene->forEachEntity([&](Scene::Entity entity) {
 
@@ -66,6 +71,12 @@ namespace Kotoba{
                     geometrySize = command.size;
                     hasRectSize = true;
                 }
+                
+                if(auto* layer = scene->get<LayerComponent>(entity)){
+                    
+                    hasLayers = true;
+                    command.zOrder = layer->layer;
+                }
 
                 result.push_back(std::move(command));
             }
@@ -88,6 +99,12 @@ namespace Kotoba{
                     command.size.y = tex->height();
                 }
 
+                if(auto* layer = scene->get<LayerComponent>(entity)){
+                    
+                    hasLayers = true;
+                    command.zOrder = layer->layer;
+                }
+
                 result.push_back(std::move(command));
 
             }
@@ -105,10 +122,21 @@ namespace Kotoba{
                     text->spacing
                 };
 
+                if(auto* layer = scene->get<LayerComponent>(entity)){
+                    
+                    hasLayers = true;
+                    command.zOrder = layer->layer;
+                
+                }
+
                 result.push_back(std::move(command));
             }
             
         });
+
+        previousBatchSize = result.size();
+        
+        if(hasLayers) std::stable_sort(result.begin(), result.end(), [](const DrawCommand& a, const DrawCommand& b){return a.zOrder < b.zOrder;});
 
         return result;
     }

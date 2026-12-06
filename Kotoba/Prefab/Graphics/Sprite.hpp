@@ -15,6 +15,7 @@ namespace Kotoba{
 
         TransformComponent transform{{0.0f, 0.0f}, {1.0f, 1.0f}, 0.0f};
         GeometryComponent geometry{Rectangle{{64, 64}}};
+        i32 zOrder{0};
         ColorComponent color{{255,255,255,255}};
         bool hasTexture{false};
         ResourceID texture{};
@@ -39,6 +40,7 @@ namespace Kotoba{
             targetScene->add<TransformComponent>(self, transform);
             targetScene->add<GeometryComponent>(self, geometry);
             targetScene->add<ColorComponent>(self, color);
+            scene.add<LayerComponent>(self, zOrder);
 
             if(hasTexture) targetScene->add<TextureComponent>(self, texture);
 

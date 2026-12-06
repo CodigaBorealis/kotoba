@@ -48,6 +48,7 @@ add_executable(Kotoba
     src/InputEventCollector.cpp
     src/PointerHItTester.cpp
     src/InputEventProcessor.cpp
+    src/Camera.cpp
     main.cpp
 )
 

@@ -8,7 +8,7 @@ namespace Kotoba {
     - entities in the active scene, and dispatches them to bound actions.
     - @param scene Pointer to the active Scene to inspect for input components.
     */
-    void InputSubsystem::update(Scene* scene, Vec2f renderTargetOffset, f32 scale){
+    void InputSubsystem::update(Scene* scene, Vec2f renderTargetOffset, f32 scale, const Camera& camera){
 
         if(!scene) return;
 
@@ -16,11 +16,11 @@ namespace Kotoba {
 
         const auto mousePosition = collector.input().getEvent().mousePosition;
 
-        hitTest.updateHover(*scene, mousePosition);
+        hitTest.updateHover(*scene, mousePosition, camera);
         
-        hitTest.updateCursor(*scene, mousePosition);
+        hitTest.updateCursor(*scene, mousePosition, camera);
 
-        processor.process(*scene, frameEvents);
+        processor.process(*scene, frameEvents, camera);
         
         events.dispatch();
     }

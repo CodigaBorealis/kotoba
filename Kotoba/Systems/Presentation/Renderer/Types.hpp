@@ -126,6 +126,7 @@ namespace Kotoba{
         Color tint{255, 255, 255, 255};
         Color outlineColor{255, 0, 0, 255};
         f32 rotation{0};
+        i32 zOrder{0};
         bool outlineOnly{false};
     };
 }

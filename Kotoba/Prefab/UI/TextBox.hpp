@@ -17,10 +17,10 @@ namespace Kotoba{
         GeometryComponent boxGeometry{Rectangle{{240, 40}}};
         ColorComponent boxColor{{255, 255, 255, 255}};
         ColorComponent textColor{{0, 0, 0, 255}};
-
         std::string text{""};
         f32 fontSize{20.0f};
         f32 spacing{1};
+        i32 zOrder{0};
         bool hasFont{false};
         ResourceID font{};
 
@@ -54,6 +54,7 @@ namespace Kotoba{
             scene.add<TransformComponent>(self, transform);
             scene.add<GeometryComponent>(self, boxGeometry);
             scene.add<ColorComponent>(self, boxColor);
+            scene.add<LayerComponent>(self, zOrder);
 
             if(hasFont) scene.add<TextComponent>(self, TextComponent{text, fontSize, spacing, font});
             
