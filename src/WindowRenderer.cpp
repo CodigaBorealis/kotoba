@@ -28,7 +28,7 @@ namespace Kotoba{
         ::RenderTexture2D canvas{};
         std::vector<DrawCommand> queuedCommands{};
         Color clearColor{20, 20, 20, 255};
-        Vec2i baseResolution{1280, 720};
+        Vec2i baseResolution{1920, 1080};
         Vec2f renderTargetOffset{0, 0};
         f32 scale{1.0f};
         Camera activeCamera{.target = {0, 0}, .offset = {0, 0}, .rotation = 0, .zoom = 1};
