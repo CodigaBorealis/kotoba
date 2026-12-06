@@ -29,7 +29,7 @@ namespace Kotoba{
         std::string label{"Button"};
         f32 fontSize{20.0f};
         f32 spacing{1};
-
+        f32 zOrder{0};
         InputComponent input{
 
             .watchedSignals = {
@@ -73,7 +73,7 @@ namespace Kotoba{
             scene.add<InputComponent>(self, input);
             scene.add<PointerTargetComponent>(self, pointerTarget);
             scene.add<PointerModifierComponent>(self, pointerStyle);
-
+            scene.add<LayerComponent>(self, zOrder);
             if(hasTexture) scene.add<TextureComponent>(self, texture);
             
 

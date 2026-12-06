@@ -54,7 +54,7 @@ namespace Kotoba{
             return Vec2f{(rx / sx) + transform.origin.x,(ry / sy) + transform.origin.y};
         }
     }
-    
+
     std::optional<Scene::Entity> PointerHitTester::hitTest(Scene& scene, Vec2f mousePosition){
 
         std::optional<Scene::Entity> result{};

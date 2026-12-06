@@ -29,7 +29,7 @@ namespace Kotoba{
         };
 */
 
-        Renderer(Window& window, Vec2i baseResolution = {1920, 1080});
+        Renderer(Window& window, Vec2i baseResolution = {1920, 1200});
         ~Renderer();
 
         void beginFrame();//Starts the drawing process

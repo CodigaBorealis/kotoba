@@ -9,7 +9,6 @@
 #include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
 #include <raylib.h>
-#include <variant>
 
 int main(){
 
@@ -17,7 +16,7 @@ int main(){
 
         Kotoba::f32 speedMultiplier{1.0f};
 
-        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{.flags = Kotoba::Window::Flag::Resizable}};
+        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{.flags = Kotoba::Window::Flag::Resizable | Kotoba::Window::Flag::Fullscreen}};
 
         
         Kotoba::Engine engine{config};
@@ -45,9 +44,11 @@ int main(){
 
             textureID,
             {0, 0},
-            {1000, 1000},
+            {static_cast<Kotoba::i32>(windowSize.x), static_cast<Kotoba::i32>(windowSize.y)},
             Kotoba::Color{255, 255, 255, 255}
         };
+
+        spritePrefab.zOrder = -10;
 
         Kotoba::Label labelPrefab{
 
@@ -72,7 +73,9 @@ int main(){
             {500,500},
             "hello world",
             23
-        };
+        };  
+
+        
 
         Kotoba::Button buttonPrefab{
 
@@ -139,9 +142,9 @@ int main(){
 
             transform->position.x += event.mouseDelta.x;
             transform->position.y += event.mouseDelta.y;
+
             }
         );
-
 
         btn->addBinding(
             Kotoba::InputConditions::SignalPressed(Kotoba::InputDevice::Mouse::Button::Right),
@@ -156,7 +159,7 @@ int main(){
         );
         engine.run([&engine, &buttonPrefab](Kotoba::Seconds){
 
-            std::cout << "FRAMETIME: (" << engine.time().clock().deltaTime() << "\n";
+            std::cout << "FRAMETIME: (" << engine.time().clock().deltaTime() << ")\n";
             
 
         }, Kotoba::Seconds{0.2}, 100);

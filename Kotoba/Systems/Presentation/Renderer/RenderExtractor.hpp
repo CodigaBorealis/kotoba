@@ -1,4 +1,5 @@
 #pragma once
+#include "Kotoba/Core/Types.hpp"
 #include "Types.hpp"
 #include <vector>
 
@@ -20,7 +21,8 @@ namespace Kotoba{
         std::vector<DrawCommand> collectDrawCommands(Scene* scene);//Extracts rendering data from the entities inside a scene
         
         private:
-        
+                
         ResourceManager& resources;
+        usize previousBatchSize{0};
     };      
 }   

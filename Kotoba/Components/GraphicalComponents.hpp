@@ -83,11 +83,28 @@ namespace Kotoba{
         Color color{255, 255, 255, 255};
     };
 
+    /*
+    *Represents a component that can override the default rendering order
+    */
+
+    struct LayerComponent{
+
+        constexpr LayerComponent() = default;
+
+        constexpr LayerComponent(i32 layer)
+            :
+            layer(layer)
+            {}
+
+        i32 layer{0};
+    };
+
     template<> inline constexpr bool IsComponent<ColorComponent> = true;
     template<> inline constexpr bool IsComponent<GeometryComponent> = true;
     template<> inline constexpr bool IsComponent<TextureComponent> = true;
     template<> inline constexpr bool IsComponent<TextComponent> = true;
     template<> inline constexpr bool IsComponent<RenderStyleComponent> = true;
+    template<> inline constexpr bool IsComponent<LayerComponent> = true;
 
 
 }
