@@ -1,4 +1,5 @@
 #pragma once
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
@@ -12,10 +13,18 @@ namespace Kotoba{
 
         public:
 
-        explicit constexpr SceneSubsystem(ResourceManager& resources)
+        explicit constexpr SceneSubsystem(ResourceManager& resources, const SceneConfig& config)
             :
-            manager(resources)
-            {}
+            manager(resources),
+            currentSceneName(std::move(config.initialScene)),
+            autoSwapOnCreation(config.autoSwapOnCreation),
+            destroyPreviousOnSwap(config.destroyPreviousOnSwap)
+            {
+                if(!this->currentSceneName.empty()){
+
+                    create(this->currentSceneName);
+                }
+            }
         /**
         - Creates a new scene registered under the given name.
         - @param name Unique identifier for the new scene.
@@ -58,6 +67,8 @@ namespace Kotoba{
         private:
 
         std::string currentSceneName{};
+        bool autoSwapOnCreation{false};
+        bool destroyPreviousOnSwap{false};
         SceneManager manager;
     };
 }

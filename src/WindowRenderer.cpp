@@ -1,4 +1,5 @@
 #include "Kotoba/Systems/Presentation/Renderer/WindowRenderer.hpp"
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Core/ErrorCode.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Math/Constants.hpp"
@@ -28,7 +29,7 @@ namespace Kotoba{
         ::RenderTexture2D canvas{};
         std::vector<DrawCommand> queuedCommands{};
         Color clearColor{20, 20, 20, 255};
-        Vec2i baseResolution{1280, 720};
+        Vec2i baseResolution{1920, 1080};
         Vec2f renderTargetOffset{0, 0};
         f32 scale{1.0f};
         Camera activeCamera{.target = {0, 0}, .offset = {0, 0}, .rotation = 0, .zoom = 1};
@@ -247,13 +248,13 @@ namespace Kotoba{
         if(impl->canvas.id != 0) ::UnloadRenderTexture(impl->canvas);
     }
 
-    Renderer::Renderer(Window& window, Vec2i baseResolution)
+    Renderer::Renderer(Window& window, const RenderConfig& config)
         :
         impl(std::make_unique<Impl>(window))
         {
             Vec2u size = window.getSize();
-            impl->baseResolution = baseResolution;
-            impl->canvas = ::LoadRenderTexture(baseResolution.x, baseResolution.y);
+            impl->baseResolution = config.baseResolution;
+            impl->canvas = ::LoadRenderTexture(config.baseResolution.x, config.baseResolution.y);
         }
     /**
     - Enqueues a single draw command for rendering on the current frame.

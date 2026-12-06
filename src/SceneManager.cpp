@@ -14,7 +14,7 @@ namespace Kotoba{
     void SceneManager::create(std::string name){
 
         if(storage.contains(name)) throw Kotoba::SceneException("There is already a scene with this name: " + name, ErrorCode::SceneCreationFailed);
-
+        
         storage.try_emplace(std::move(name));
     }
     /**
@@ -45,9 +45,7 @@ namespace Kotoba{
         
         if(current == &newScene) return;
 
-        std::unordered_set<ResourceID> diff = diffChecker.getDiff(current, &newScene);
-
-        deactivateCurrentScene();
+        auto diff = diffChecker.getDiff(current, &newScene);
 
         current = &newScene;
 

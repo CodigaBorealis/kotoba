@@ -5,4 +5,5 @@
 #include "Raylib.hpp"
 #include "Resources.hpp"
 #include "Types.hpp"
+#include "Config.hpp"
 #include "Engine.hpp"

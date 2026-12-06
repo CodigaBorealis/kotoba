@@ -20,10 +20,10 @@ namespace Kotoba{
         */
         explicit Impl(const EngineConfig& config)
             :
-            window(config.windowConfig),
+            window(config.window),
             resources(config.projectRoot),
-            graphics(window, resources.resources()),
-            scene(resources.resources()),
+            graphics(window, resources.resources(), config.renderer),
+            scene(resources.resources(), config.scene),
             audio(resources.resources()),
             persistency(resources.filesystem(), platform.systemClock())
             {}

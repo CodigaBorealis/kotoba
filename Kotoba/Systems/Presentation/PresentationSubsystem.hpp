@@ -1,4 +1,5 @@
 #pragma once
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Systems/Presentation/Renderer/RenderExtractor.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include "Kotoba/Systems/Presentation/Renderer/WindowRenderer.hpp"
@@ -9,9 +10,9 @@ namespace Kotoba{
 
         public:
 
-        explicit PresentationSubsystem(Window& window, ResourceManager& resources)
+        explicit PresentationSubsystem(Window& window, ResourceManager& resources, const RenderConfig& config)
             :
-            rndr(window),
+            rndr(window, config),
             extrctor(resources)
             {}
 

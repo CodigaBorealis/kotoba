@@ -1,4 +1,5 @@
 #pragma once
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Scene/Diffchecker.hpp"
 #include <unordered_map>
