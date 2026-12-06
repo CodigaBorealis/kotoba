@@ -1,31 +1,52 @@
 
 #include "Kotoba/Components/GraphicalComponents.hpp"
 #include "Kotoba/Components/InputComponents.hpp"
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
 #include "Kotoba/Prefab/UI/Button.hpp"
 #include "Kotoba/Systems/Input/EventDispatcher.hpp"
 #include "Kotoba/Systems/Input/Types.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
+#include "Kotoba/Systems/Time/Types.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
 #include <map>
+#include <string>
 #include <vector>
 
 namespace Test{
 
     using namespace Kotoba;
 
+    WindowConfig windowConfig{
+            .icon = {},
+            .title = "Game",
+            .dimensions = {1920, 1080},
+            .position = {0,0},
+            .targetFPS = 60,
+            .flags = WindowFlag::Resizable,
+    };
+
+    RenderConfig renderConfig{
+        .baseResolution = {1920, 1080},
+    };
+
+    SceneConfig sceneConfig{
+
+        .initialScene = "main",
+        .autoSwapOnCreation = true,
+        .destroyPreviousOnSwap = true
+    };
+
     struct TestConfig{
 
-        std::string projectRoot{"/home/xd"};
-        std::string savePath{"/home/xd"};
-        u32 saveSlot{0};
-
-        f32 speedMultiplier{1.0f};
-
-        Seconds updateInterval{0.2};
-        u32 maxUpdates{100};
+        WindowConfig window{windowConfig};
+        RenderConfig renderer{renderConfig};
+        SceneConfig scene{sceneConfig};
+        std::filesystem::path projectRoot{"/home/xd"};
+        Seconds updateInterval{1};
+        u32 maxUpdatesPerFrame{5};
     };
 
     struct Resources{
@@ -52,13 +73,14 @@ namespace Test{
         Scene::Entity dialogueEntity;
     };
 
-    Engine createEngine(const TestConfig& testConfig) {
+    Engine createEngine(const TestConfig& testConfig){
 
         EngineConfig config{
+            
             .projectRoot = testConfig.projectRoot,
-            .windowConfig = {
-                .flags = Window::Flag::Resizable
-            }
+            .window = testConfig.window,
+            .renderer = testConfig.renderer,
+            .scene = testConfig.scene,
         };
 
         return Engine{config};
@@ -66,11 +88,9 @@ namespace Test{
 
     Scene* initializeScenes(Engine& engine, const TestConfig& config){
 
-        engine.scene().create("main");
         engine.scene().create("second");
 
-        engine.scene().swap(engine.persistency().loadSave(config.savePath,config.saveSlot)
-        );
+        //engine.scene().swap(engine.persistency().loadSave(config.projectRoot, 0));
 
         return engine.scene().activeScene();
     }
@@ -139,32 +159,35 @@ namespace Test{
 
         auto& dialogue = objects.dialogue;
 
-        dialogue.input.addBinding(InputConditions::SignalPressed( InputDevice::Mouse::Button::Left),[&dialogue, &scene](const InputDevice::Event&) {
+        dialogue.input.addBinding(InputConditions::SignalDown( InputDevice::Mouse::Button::Left),[&dialogue, &scene](const InputDevice::Event&) {
 
-            if(dialogue.dialogue.currentLine + 1 == dialogue.dialogue.lines.size()) return;
-
-                dialogue.dialogue.currentLine++;
+                if(!dialogue.dialogue.next()) return;
 
                 auto* text = scene.get<TextComponent>(dialogue.textEntity());
 
                 if(!text) return;
 
-                text->text =dialogue.dialogue.lines[dialogue.dialogue.currentLine];
+                if(!dialogue.dialogue.current()) return;
+
+                text->text = *dialogue.dialogue.current();
+
             });
 
         dialogue.input.addBinding(InputConditions::SignalPressed( InputDevice::Mouse::Button::Right), [&dialogue, &scene](const InputDevice::Event&) {
 
-            if(dialogue.dialogue.currentLine == 0) return;
+             if(!dialogue.dialogue.previous()) return;
 
-            dialogue.dialogue.currentLine--;
+                auto* text = scene.get<TextComponent>(dialogue.textEntity());
 
-            auto* text = scene.get<TextComponent>(dialogue.textEntity());
+                if(!text) return;
 
-            if(!text) return;
-
-            text->text = dialogue.dialogue.lines[dialogue.dialogue.currentLine];
+                if(!dialogue.dialogue.current()) return;
+                
+                text->text = *dialogue.dialogue.current();
 
         });
+
+        dialogue.pointerTarget.priority = 100;
     }
 
     void spawnEntities(TestObjects& objects, Scene& scene){
@@ -184,8 +207,8 @@ namespace Test{
 
         dispatcher.bind(InputConditions::SignalPressed(InputDevice::Keyboard::Button::Space),[&engine](const InputDevice::Event&){
 
-            engine.scene().swap("second");
-            engine.scene().erase("main");
+            engine.scene().create("main");
+
         });
 
         dispatcher.bind(InputConditions::SignalDown(InputDevice::Mouse::Button::Left),[&objects](const InputDevice::Event& event){
@@ -246,7 +269,7 @@ namespace Test{
 
             std::cout << "Mouse position: (" << event.mousePosition.x << ", " << event.mousePosition.y << ")\n";
 
-            },config.updateInterval, config.maxUpdates);
+            },config.updateInterval, config.maxUpdatesPerFrame);
     }
 
 }
@@ -263,7 +286,6 @@ int main(){
 
         if(!scene) throw std::runtime_error("No active scene");
         
-
         auto resources = Test::loadResources(engine);
 
         auto objects = Test::createPrefabs(engine,resources);

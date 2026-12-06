@@ -4,6 +4,7 @@
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Core/Types.hpp"
+#include "Kotoba/Core/Config.hpp"
 #include <raylib.h>
 
 namespace Kotoba{
@@ -14,49 +15,49 @@ namespace Kotoba{
         std::string title{};
         bool requestedClose{false};
         u32 targetFPS{};
-        Flag flags{Flag::None};
+        WindowFlag flags{WindowFlag::None};
         //Reasonable since raylib does use int
         /**
         - Converts Window::Flag bitmasks into Raylib config flag bitmasks.
         - @param flags Engine window flags to translate.
         - @return Combined Raylib config flag mask.
         */
-        static unsigned int toRaylibFlags(Window::Flag flags){
+        static unsigned int toRaylibFlags(WindowFlag flags){
 
             unsigned int result = 0;
 
-            const auto has = [flags](Window::Flag flag) {
+            const auto has = [flags](WindowFlag flag) {
 
                 return (static_cast<u32>(flags) & static_cast<u32>(flag)) != 0;
             };
 
-            if(has(Window::Flag::Fullscreen)) result |= FLAG_FULLSCREEN_MODE;
+            if(has(WindowFlag::Fullscreen)) result |= FLAG_FULLSCREEN_MODE;
 
-            if(has(Window::Flag::Resizable)) result |= FLAG_WINDOW_RESIZABLE;
+            if(has(WindowFlag::Resizable)) result |= FLAG_WINDOW_RESIZABLE;
 
-            if(has(Window::Flag::Undecorated)) result |= FLAG_WINDOW_UNDECORATED;
+            if(has(WindowFlag::Undecorated)) result |= FLAG_WINDOW_UNDECORATED;
 
-            if(has(Window::Flag::Hidden)) result |= FLAG_WINDOW_HIDDEN;
+            if(has(WindowFlag::Hidden)) result |= FLAG_WINDOW_HIDDEN;
 
-            if(has(Window::Flag::Minimized)) result |= FLAG_WINDOW_MINIMIZED;
+            if(has(WindowFlag::Minimized)) result |= FLAG_WINDOW_MINIMIZED;
 
-            if(has(Window::Flag::Maximized)) result |= FLAG_WINDOW_MAXIMIZED;
+            if(has(WindowFlag::Maximized)) result |= FLAG_WINDOW_MAXIMIZED;
 
-            if(has(Window::Flag::Unfocused)) result |= FLAG_WINDOW_UNFOCUSED;
+            if(has(WindowFlag::Unfocused)) result |= FLAG_WINDOW_UNFOCUSED;
 
-            if(has(Window::Flag::Topmost)) result |= FLAG_WINDOW_TOPMOST;
+            if(has(WindowFlag::Topmost)) result |= FLAG_WINDOW_TOPMOST;
 
-            if(has(Window::Flag::AlwaysRun)) result |= FLAG_WINDOW_ALWAYS_RUN;
+            if(has(WindowFlag::AlwaysRun)) result |= FLAG_WINDOW_ALWAYS_RUN;
 
-            if(has(Window::Flag::Transparent)) result |= FLAG_WINDOW_TRANSPARENT;
+            if(has(WindowFlag::Transparent)) result |= FLAG_WINDOW_TRANSPARENT;
 
-            if(has(Window::Flag::HighDPI)) result |= FLAG_WINDOW_HIGHDPI;
+            if(has(WindowFlag::HighDPI)) result |= FLAG_WINDOW_HIGHDPI;
 
-            if(has(Window::Flag::VSync)) result |= FLAG_VSYNC_HINT;
+            if(has(WindowFlag::VSync)) result |= FLAG_VSYNC_HINT;
 
-            if(has(Window::Flag::MSAA4X)) result |= FLAG_MSAA_4X_HINT;
+            if(has(WindowFlag::MSAA4X)) result |= FLAG_MSAA_4X_HINT;
 
-            if(has(Window::Flag::Interlaced)) result |= FLAG_INTERLACED_HINT;
+            if(has(WindowFlag::Interlaced)) result |= FLAG_INTERLACED_HINT;
 
             return result;
         }
@@ -68,7 +69,7 @@ namespace Kotoba{
     - flags, and icon path.
     - @throws WindowException If a window is already initialized.
     */
-    Window::Window(const Config& config)
+    Window::Window(const WindowConfig& config)
         :
         impl(std::make_unique<Impl>())
         {
@@ -331,7 +332,7 @@ namespace Kotoba{
     - Replaces the window flags and applies them to Raylib.
     - @param flags New Window::Flag mask.
     */
-    void Window::setFlags(Flag flags){
+    void Window::setFlags(WindowFlag flags){
         
         impl->flags = flags;
 
@@ -341,9 +342,9 @@ namespace Kotoba{
     - Adds one or more flags to the current window flag mask.
     - @param flags Flags to enable.
     */
-    void Window::addFlags(Flag flags){
+    void Window::addFlags(WindowFlag flags){
 
-        impl->flags = static_cast<Flag>(static_cast<u32>(impl->flags) | static_cast<u32>(flags));
+        impl->flags = static_cast<WindowFlag>(static_cast<u32>(impl->flags) | static_cast<u32>(flags));
 
         if(!::IsWindowReady()) ::SetConfigFlags(impl->toRaylibFlags(impl->flags));;
     }
@@ -351,9 +352,9 @@ namespace Kotoba{
     - Removes one or more flags from the current window flag mask.
     - @param flags Flags to disable.
     */
-    void Window::removeFlags(Flag flags){
+    void Window::removeFlags(WindowFlag flags){
 
-        impl->flags = static_cast<Flag>(static_cast<u32>(impl->flags) & ~static_cast<u32>(flags));
+        impl->flags = static_cast<WindowFlag>(static_cast<u32>(impl->flags) & ~static_cast<u32>(flags));
 
         if(!::IsWindowReady()) ::SetConfigFlags(impl->toRaylibFlags(impl->flags));;
     }
@@ -362,7 +363,7 @@ namespace Kotoba{
     - @param flag Flag or combination of flags to test.
     - @return True if all requested flags are set and non-zero, false otherwise.
     */
-    bool Window::hasFlag(Flag flag) const{
+    bool Window::hasFlag(WindowFlag flag) const{
 
         const u32 current = static_cast<u32>(impl->flags);
         const u32 requested = static_cast<u32>(flag);

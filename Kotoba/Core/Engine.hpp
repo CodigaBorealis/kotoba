@@ -1,10 +1,11 @@
 #pragma once
 #include <functional>
 #include <memory>
-#include "Kotoba/Systems/Window/Window.hpp"
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Systems/Time/Types.hpp"
 namespace Kotoba{
 
+    class Window;
     class ResourceSubsystem;
     class SceneSubsystem;
     class AudioSubsystem;
@@ -16,7 +17,9 @@ namespace Kotoba{
     struct EngineConfig{
 
         std::filesystem::path projectRoot{};
-        Window::Config windowConfig{};
+        WindowConfig window{};
+        RenderConfig renderer{};
+        SceneConfig scene{};
     };
 
     class Engine{

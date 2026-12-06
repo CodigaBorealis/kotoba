@@ -2,6 +2,7 @@
 #include <memory>
 #include <string>
 #include <filesystem>
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Math/Vec.hpp"
 #include "Kotoba/Core/Types.hpp"
 
@@ -18,48 +19,8 @@ namespace Kotoba{
 
         public:
 
-       /*
-        * Defines the available window configuration flags
-        * Flags can be combined using the bitwise OR operator
-        * Each flag represents an independent window property
-        */
-
-        enum class Flag : u32{
-
-            None = 0,// No window flags enabled
-            Fullscreen = 1 << 0,// Creates the window in fullscreen mode
-            Resizable = 1 << 1, // Allows the window to be resized by the user
-            Undecorated = 1 << 2,// Removes the window decorations and title bar
-            Hidden = 1 << 3, // Creates the window hidden
-            Minimized = 1 << 4, // Creates the window minimized
-            Maximized = 1 << 5,// Creates the window maximized
-            Unfocused = 1 << 6,// Creates the window without focusing it
-            Topmost = 1 << 7,// Keeps the window above other windows
-            AlwaysRun = 1 << 8,// Continues running even when the window is not focused
-            Transparent = 1 << 9,// Enables window transparency
-            HighDPI = 1 << 10,// Enables high-DPI support
-            VSync = 1 << 11,// Enables vertical synchronization
-            MSAA4X = 1 << 12,// Enables 4x multisample anti-aliasing
-            Interlaced = 1 << 13// Enables interlaced display mode
-        };
-
-       /*
-        * Stores the configuration parameters used to create a Window
-        * Provides default values for all configurable window properties
-        */
-
-        struct Config{
-
-            std::filesystem::path icon{};// Filesystem path to the window icon
-            std::string title{"Window"};// Window title displayed in the title bar
-            Vec2i dimensions{1280, 720};// Initial window dimensions in pixels
-            Vec2i position{0,0};// Initial window position on the screen
-            u32 targetFPS{60};// Target framerate in frames per second
-            Flag flags{Flag::None};// Window configuration flags
-        };
-
         Window() = delete;
-        explicit Window(const Config& config);
+        explicit Window(const WindowConfig& config);
         
         ~Window();
 
@@ -206,21 +167,21 @@ namespace Kotoba{
         * Replaces the current window flags with the specified flags
         */
 
-        void setFlags(Flag flags);
+        void setFlags(WindowFlag flags);
 
         /*
         * @param flags The window flags to enable
         * Adds the specified flags to the current window configuration
         */
 
-        void addFlags(Flag flags);
+        void addFlags(WindowFlag flags);
 
         /*
         * @param flags The window flags to disable
         * Removes the specified flags from the current window configuration
         */
 
-        void removeFlags(Flag flags);
+        void removeFlags(WindowFlag flags);
 
         /*
         * @param flag The window flag to check
@@ -228,7 +189,7 @@ namespace Kotoba{
         * Returns true if the flag is enabled, otherwise false
         */
 
-        bool hasFlag(Flag flag) const;
+        bool hasFlag(WindowFlag flag) const;
 
         /*
         * @param position The new window position
@@ -264,9 +225,9 @@ namespace Kotoba{
     * Returns a Window::Flag containing the combined flags
     */
 
-    inline Window::Flag operator|(Window::Flag lhs, Window::Flag rhs){
+    inline WindowFlag operator|(WindowFlag lhs, WindowFlag rhs){
 
-        return static_cast<Window::Flag>(static_cast<u32>(lhs) | static_cast<u32>(rhs));
+        return static_cast<WindowFlag>(static_cast<u32>(lhs) | static_cast<u32>(rhs));
     }
 
     /*
@@ -276,9 +237,9 @@ namespace Kotoba{
     * Returns a Window::Flag containing only the flags enabled in both operands
     */
 
-    inline Window::Flag operator&(Window::Flag lhs, Window::Flag rhs){
+    inline WindowFlag operator&(WindowFlag lhs, WindowFlag rhs){
 
-        return static_cast<Window::Flag>(static_cast<u32>(lhs) & static_cast<u32>(rhs));
+        return static_cast<WindowFlag>(static_cast<u32>(lhs) & static_cast<u32>(rhs));
     }
 
     /*
@@ -288,7 +249,7 @@ namespace Kotoba{
     * Modifies lhs and returns a reference to it
     */
     
-    inline Window::Flag& operator|=(Window::Flag& lhs,Window::Flag rhs){
+    inline WindowFlag& operator|=(WindowFlag& lhs ,WindowFlag rhs){
 
         lhs = lhs | rhs;
 

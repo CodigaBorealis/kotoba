@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include <vector>
+#include "Kotoba/Core/Config.hpp"
 #include "Kotoba/Math/Vec.hpp"
 #include "Types.hpp"
 
@@ -12,7 +13,7 @@ namespace Kotoba{
     class Renderer{
         public:
 
-        Renderer(Window& window, Vec2i baseResolution = {1080, 720});
+        Renderer(Window& window, const RenderConfig& config);
         ~Renderer();
 
         void beginFrame();//Starts the drawing process

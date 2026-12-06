@@ -99,6 +99,40 @@ namespace Kotoba{
         usize currentLine{0};
         bool active{false};
         bool finished{false};
+
+        bool next(){
+
+            if(!active || finished || lines.empty()) return false;
+
+            if(currentLine + 1 >= lines.size()){
+
+                finished = true;
+
+                return false;
+            }
+
+            ++currentLine;
+
+            return true;
+        }
+
+        bool previous(){
+
+            if(!active || currentLine == 0) return false;
+
+            --currentLine;
+
+            finished = false;
+
+            return true;
+        }
+
+        const std::string* current() const{
+
+            if(lines.empty() || currentLine >= lines.size()) return nullptr;
+
+            return &lines[currentLine];
+        }
     };
 
     template<> inline constexpr bool IsComponent<InputComponent> = true;
