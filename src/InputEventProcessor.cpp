@@ -5,7 +5,7 @@
 
 namespace Kotoba{
 
-    void InputEventProcessor::process(Scene &scene, const std::vector<InputDevice::Event> &events){
+    void InputEventProcessor::process(Scene& scene, const std::vector<InputDevice::Event>& events, const Camera& camera){
 
         for(const auto& event : events){
 
@@ -13,7 +13,7 @@ namespace Kotoba{
 
                 if(event.buttonState.state == InputDevice::InputState::Up && !event.buttonState.clicked) continue;
 
-                if(auto target = hitTester.hitTest(scene, event.mousePosition)) dispatcher.dispatchToEntity(scene, *target, event);
+                if(auto target = hitTester.hitTest(scene, event.mousePosition, camera)) dispatcher.dispatchToEntity(scene, *target, event);
                     
             }else{
 

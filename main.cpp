@@ -16,7 +16,7 @@ int main(){
 
         Kotoba::f32 speedMultiplier{1.0f};
 
-        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{.flags = Kotoba::Window::Flag::Resizable | Kotoba::Window::Flag::Fullscreen}};
+        Kotoba::EngineConfig config{.projectRoot{"/home/xd"},.windowConfig{.flags = Kotoba::Window::Flag::Resizable | Kotoba::Window::Flag::Topmost}};
 
         
         Kotoba::Engine engine{config};
@@ -159,8 +159,9 @@ int main(){
         );
         engine.run([&engine, &buttonPrefab](Kotoba::Seconds){
 
-            std::cout << "FRAMETIME: (" << engine.time().clock().deltaTime() << ")\n";
+            std::cout << "Button x: " << buttonPrefab.transform.position.x << " Button y: " << buttonPrefab.transform.position.y << "\n";
             
+            std::cout << "Mouse postion: (" << engine.input().inputEvents().input().getEvent().mousePosition.x << ", " <<  engine.input().inputEvents().input().getEvent().mousePosition.y << "\n";
 
         }, Kotoba::Seconds{0.2}, 100);
 

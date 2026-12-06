@@ -7,6 +7,7 @@
 #include "Kotoba/Math/Conversion.hpp"
 #include "Kotoba/Math/Geometry.hpp"
 #include "Kotoba/Math/Vec.hpp"
+#include "Kotoba/Systems/Presentation/Renderer/Camera.hpp"
 namespace Kotoba{
 
     namespace{
@@ -55,7 +56,7 @@ namespace Kotoba{
         }
     }
 
-    std::optional<Scene::Entity> PointerHitTester::hitTest(Scene& scene, Vec2f mousePosition){
+    std::optional<Scene::Entity> PointerHitTester::hitTest(Scene& scene, Vec2f mousePosition, const Camera& camera){
 
         std::optional<Scene::Entity> result{};
 
@@ -63,7 +64,7 @@ namespace Kotoba{
         
         scene.forEachEntity([&](Scene::Entity entity){
 
-            if(!isPointerTarget(scene, entity, mousePosition)) return;
+            if(!isPointerTarget(scene, entity, mousePosition, camera)) return;
             
             auto* target = scene.get<PointerTargetComponent>(entity);
 
@@ -80,16 +81,18 @@ namespace Kotoba{
 
     }
 
-    bool PointerHitTester::isPointerTarget(Scene& scene, const Scene::Entity& entity, Vec2f mousePosition){
+    bool PointerHitTester::isPointerTarget(Scene& scene, const Scene::Entity& entity, Vec2f mousePosition, const Camera& camera){
         
         auto* target = scene.get<PointerTargetComponent>(entity);
         auto* geometry = scene.get<GeometryComponent>(entity);
 
         if(!target || !target->enabled || !geometry) return false;
 
-        Vec2f testPoint = mousePosition;
+        const Vec2f worldPos = camera.virtualToWorld(mousePosition);
 
-        if(auto* transform = scene.get<TransformComponent>(entity)) testPoint = worldToLocal(mousePosition, *transform);
+        Vec2f testPoint = worldPos;
+
+        if(auto* transform = scene.get<TransformComponent>(entity)) testPoint = worldToLocal(worldPos, *transform);
 
         return contains(*geometry, testPoint);
 
@@ -115,11 +118,11 @@ namespace Kotoba{
             );
     }
 
-    void PointerHitTester::updateCursor(Scene& scene, const Vec2f& mousePos){
+    void PointerHitTester::updateCursor(Scene& scene, const Vec2f& mousePos, const Camera& camera){
 
         auto hoverStyle = InputDevice::Mouse::MousePointerStyle::Default;
 
-        if(auto hoveredTarget = hitTest(scene, mousePos)){
+        if(auto hoveredTarget = hitTest(scene, mousePos, camera)){
 
             if(auto* pointerModifier = scene.get<PointerModifierComponent>(*hoveredTarget)) hoverStyle = pointerModifier->style;
             
@@ -129,11 +132,11 @@ namespace Kotoba{
 
     }
 
-    void PointerHitTester::updateHover(Scene &scene, Vec2f mousePosition){
+    void PointerHitTester::updateHover(Scene &scene, Vec2f mousePosition, const Camera& camera){
 
         previousHoveredTarget = currentHoveredTarget;
 
-        currentHoveredTarget = hitTest(scene, mousePosition);
+        currentHoveredTarget = hitTest(scene, mousePosition, camera);
 
         if(previousHoveredTarget == currentHoveredTarget) return;
 

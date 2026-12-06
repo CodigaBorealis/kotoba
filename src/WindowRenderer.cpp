@@ -4,12 +4,14 @@
 #include "Kotoba/Math/Constants.hpp"
 #include "Kotoba/Math/Rect.hpp"
 #include "Kotoba/Math/Vec.hpp"
+#include "Kotoba/Systems/Presentation/Renderer/Camera.hpp"
 #include "Kotoba/Systems/Presentation/Renderer/Types.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include "Kotoba/Core/Raylib.hpp"
 #include "Kotoba/Core/Resources.hpp"
 #include "Kotoba/Systems/Presentation//Renderer/Transform.hpp"
 #include <iterator>
+#include <raylib.h>
 #include <utility>
 
 namespace Kotoba{
@@ -25,54 +27,14 @@ namespace Kotoba{
         Window& window;
         ::RenderTexture2D canvas{};
         std::vector<DrawCommand> queuedCommands{};
-        Color clearColor{0, 255, 0, 255};
+        Color clearColor{20, 20, 20, 255};
         Vec2i baseResolution{1280, 720};
         Vec2f renderTargetOffset{0, 0};
         f32 scale{1.0f};
+        Camera activeCamera{.target = {0, 0}, .offset = {0, 0}, .rotation = 0, .zoom = 1};
+        bool useCamera{true};
 
     };
-
-    Renderer::~Renderer(){
-
-        if(impl->canvas.id != 0) ::UnloadRenderTexture(impl->canvas);
-    }
-
-    Renderer::Renderer(Window& window, Vec2i baseResolution)
-        :
-        impl(std::make_unique<Impl>(window))
-        {
-            Vec2u size = window.getSize();
-            impl->baseResolution = baseResolution;
-            impl->canvas = ::LoadRenderTexture(baseResolution.x, baseResolution.y);
-        }
-    /**
-    - Enqueues a single draw command for rendering on the current frame.
-    - @param command DrawCommand to append to the queue.
-    */
-    void Renderer::submit(DrawCommand command){
-
-        impl->queuedCommands.push_back(std::move(command));
-    }
-    /**
-    - Enqueues multiple draw commands for rendering on the current frame.
-    - @param commands Vector of DrawCommand objects to move into the queue.
-    */
-    void Renderer::submitBatch(std::vector<DrawCommand> commands){
-
-        impl->queuedCommands.reserve(impl->queuedCommands.size() + commands.size());
-
-        std::move(commands.begin(), commands.end(), std::back_inserter(impl->queuedCommands));
-    }
-    /**
-    - Begins rendering into the offscreen canvas and clears it with the
-    - clear color.
-    */
-    void Renderer::beginFrame(){
-
-        ::BeginTextureMode(impl->canvas);
-        ::ClearBackground(impl->clearColor);
-    }
-
     namespace{
         
         /**
@@ -255,6 +217,12 @@ namespace Kotoba{
 
                 return {offset, scale};
         }
+
+        ::Camera2D toRaylib(Vec2f offset, Vec2f target, f32 rotation, f32 zoom) noexcept{
+
+                return ::Camera2D{.offset = ::Vector2{offset.x, offset.y},.target = ::Vector2{target.x, target.y},.rotation = rotation,.zoom = (zoom > 1e-4f) ? zoom : 1e-4f
+            };
+        }
     }
     /**
     - Dispatches all queued draw commands to the active canvas and clears
@@ -273,11 +241,57 @@ namespace Kotoba{
 
         impl->queuedCommands.clear();
     }
+
+    Renderer::~Renderer(){
+
+        if(impl->canvas.id != 0) ::UnloadRenderTexture(impl->canvas);
+    }
+
+    Renderer::Renderer(Window& window, Vec2i baseResolution)
+        :
+        impl(std::make_unique<Impl>(window))
+        {
+            Vec2u size = window.getSize();
+            impl->baseResolution = baseResolution;
+            impl->canvas = ::LoadRenderTexture(baseResolution.x, baseResolution.y);
+        }
+    /**
+    - Enqueues a single draw command for rendering on the current frame.
+    - @param command DrawCommand to append to the queue.
+    */
+    void Renderer::submit(DrawCommand command){
+
+        impl->queuedCommands.push_back(std::move(command));
+    }
+    /**
+    - Enqueues multiple draw commands for rendering on the current frame.
+    - @param commands Vector of DrawCommand objects to move into the queue.
+    */
+    void Renderer::submitBatch(std::vector<DrawCommand> commands){
+
+        impl->queuedCommands.reserve(impl->queuedCommands.size() + commands.size());
+
+        std::move(commands.begin(), commands.end(), std::back_inserter(impl->queuedCommands));
+    }
+    /**
+    - Begins rendering into the offscreen canvas and clears it with the
+    - clear color.
+    */
+    void Renderer::beginFrame(){
+
+        ::BeginTextureMode(impl->canvas);
+        ::ClearBackground(impl->clearColor);
+
+        if(impl->useCamera) ::BeginMode2D(toRaylib(impl->activeCamera.offset, impl->activeCamera.target, impl->activeCamera.rotation, impl->activeCamera.zoom));
+    }
+
     /**
     - Ends offscreen canvas rendering and presents the flipped, scaled
     - canvas to the screen.
     */
     void Renderer::endFrame(){
+
+        if(impl->useCamera) ::EndMode2D();
 
         auto viewPort = computeViewportTransform(impl->window, impl->baseResolution);
 
@@ -317,5 +331,18 @@ namespace Kotoba{
         return impl->scale;
     }
 
+    void Renderer::setCamera(const Camera &camera){
 
+        impl->activeCamera = camera;
+    }
+
+    const Camera& Renderer::camera() const noexcept{
+
+        return impl->activeCamera;
+    }
+
+    void Renderer::enableCamera(bool enabled) noexcept{
+
+        impl->useCamera = enabled;
+    }
 }

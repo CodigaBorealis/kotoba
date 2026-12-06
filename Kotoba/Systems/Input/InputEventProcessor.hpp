@@ -5,6 +5,7 @@ namespace Kotoba{
         class PointerHitTester;
         class EventDispatcher;
         class Scene;
+        struct Camera;
 
         namespace InputDevice{
             
@@ -21,7 +22,7 @@ namespace Kotoba{
             dispatcher(dispatcher)
             {}
 
-        void process(Scene& scene,const std::vector<InputDevice::Event>& events);
+        void process(Scene& scene,const std::vector<InputDevice::Event>& events, const Camera& camera);
 
         private:
 

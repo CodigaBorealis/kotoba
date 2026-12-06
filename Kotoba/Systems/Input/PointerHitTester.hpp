@@ -6,15 +6,16 @@
 namespace Kotoba{
 
     class GeometryComponent;
+    struct Camera;
     class PointerHitTester{
 
         public:
 
-        void updateCursor(Scene& scene, const Vec2f& mousePos);
+        void updateCursor(Scene& scene, const Vec2f& mousePos, const Camera& camera);
 
-        std::optional<Scene::Entity> hitTest(Scene& scene, Vec2f mousePosition);
+        std::optional<Scene::Entity> hitTest(Scene& scene, Vec2f mousePosition, const Camera& camera);
 
-        void updateHover(Scene& scene, Vec2f mousePosition);
+        void updateHover(Scene& scene, Vec2f mousePosition, const Camera& camera);
 
          std::optional<Scene::Entity> hoveredTarget() const{
 
@@ -23,7 +24,7 @@ namespace Kotoba{
 
         private:
 
-        bool isPointerTarget(Scene& scene, const Scene::Entity& entity, Vec2f mousePosition);
+        bool isPointerTarget(Scene& scene, const Scene::Entity& entity, Vec2f mousePosition, const Camera& camera);
 
         void setCursor(InputDevice::Mouse::MousePointerStyle style);
 

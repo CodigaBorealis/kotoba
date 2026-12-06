@@ -13,7 +13,7 @@ namespace Kotoba{
 
         public:
         
-        void update(Scene* scene, Vec2f renderTargetOffset, f32 virtualScale);
+        void update(Scene* scene, Vec2f renderTargetOffset, f32 virtualScale, const Camera& camera);
 
         constexpr EventDispatcher& dispatcher(){
 
