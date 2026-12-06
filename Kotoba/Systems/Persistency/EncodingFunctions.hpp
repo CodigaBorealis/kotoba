@@ -159,7 +159,7 @@ namespace Kotoba::Persistence{
 
         out.data.reserve(sizeof(T));
 
-        appendTrivialLE(out.data, &value);
+        appendTrivialLE(out.data, value);
 
         return out;
     }

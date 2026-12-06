@@ -1,5 +1,7 @@
 #pragma once
 #include "Kotoba/Core/Concepts.hpp"
+#include "Kotoba/Core/ErrorCode.hpp"
+#include "Kotoba/Core/Exception.hpp"
 #include <any>
 #include <type_traits>
 #include <unordered_map>
@@ -20,6 +22,8 @@ namespace Kotoba{
 
         void setAny(std::string key, std::any value){
 
+            if(key.empty()) throw Kotoba::InitializationException("Global variables must have a name", ErrorCode::InvalidArgument);
+
             if(!value.has_value()) return;
 
             data[std::move(key)] = std::move(value);
@@ -34,6 +38,8 @@ namespace Kotoba{
         */
         
         void set(std::string key, T value){
+
+            if(key.empty()) throw Kotoba::InitializationException("Global variables must have a name", ErrorCode::InvalidArgument);
 
             using CleanT = std::remove_cvref_t<T>;
 

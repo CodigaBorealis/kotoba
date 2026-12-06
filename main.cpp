@@ -35,8 +35,8 @@ namespace Test{
     SceneConfig sceneConfig{
 
         .initialScene = "main",
-        .autoSwapOnCreation = true,
-        .destroyPreviousOnSwap = true
+        .autoSwapOnCreation = false,
+        .destroyPreviousOnSwap = false
     };
 
     struct TestConfig{
@@ -47,7 +47,7 @@ namespace Test{
         std::filesystem::path projectRoot{"/home/xd"};
         Seconds updateInterval{1};
         u32 maxUpdatesPerFrame{5};
-    };
+    };              
 
     struct Resources{
 
@@ -86,12 +86,17 @@ namespace Test{
         return Engine{config};
     }
 
+    void createGlobals(Engine& engine){
+    
+        //engine.persistency().globalVariables().set("affection", 0);
+        //engine.persistency().globalVariables().set(std::string{"message"}, std::string{"hello everynyan"});    
+    }
+
     Scene* initializeScenes(Engine& engine, const TestConfig& config){
 
         engine.scene().create("second");
-
-        //engine.scene().swap(engine.persistency().loadSave(config.projectRoot, 0));
-
+        engine.scene().swap(engine.persistency().loadSave(config.projectRoot, 0));
+        //engine.scene().swap("main");
         return engine.scene().activeScene();
     }
 
@@ -206,8 +211,12 @@ namespace Test{
         auto& dispatcher = engine.input().dispatcher();
 
         dispatcher.bind(InputConditions::SignalPressed(InputDevice::Keyboard::Button::Space),[&engine](const InputDevice::Event&){
+            
+            engine.persistency().createSave("", 0, engine.scene().currentSceneID());
 
-            engine.scene().create("main");
+            engine.scene().swap("second");
+
+            std::cout << "affection: " << *engine.persistency().globalVariables().getCopy<i32>("affection") << "\n";
 
         });
 
@@ -281,6 +290,8 @@ int main(){
         Test::TestConfig config{};
 
         auto engine = Test::createEngine(config);
+
+        Test::createGlobals(engine);
 
         auto* scene = Test::initializeScenes(engine, config);
 
