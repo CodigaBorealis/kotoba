@@ -11,7 +11,6 @@
 #include "Kotoba/Systems/Time/Types.hpp"
 #include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
-#include <map>
 #include <string>
 #include <vector>
 
@@ -145,8 +144,8 @@ namespace Test{
                 "Welcome to Kotoba!",
                 "click to advance lines."
             },
-            Vec2f{50.0f, 400.0f},
-            Vec2i{700, 150}
+            Vec2f{0, 900},
+            Vec2i{static_cast<i32>(engine.window().getSize().x), 150}
         };
 
         return{
