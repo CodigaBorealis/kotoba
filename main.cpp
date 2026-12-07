@@ -1,19 +1,5 @@
-
-#include "Kotoba/Components/GraphicalComponents.hpp"
-#include "Kotoba/Components/InputComponents.hpp"
-#include "Kotoba/Core/Config.hpp"
-#include "Kotoba/Core/Types.hpp"
 #include "Kotoba/Kotoba.hpp"
-#include "Kotoba/Prefab/UI/Button.hpp"
-#include "Kotoba/Systems/Input/EventDispatcher.hpp"
-#include "Kotoba/Systems/Input/Types.hpp"
-#include "Kotoba/Systems/Scene/Scene.hpp"
-#include "Kotoba/Systems/Time/Types.hpp"
-#include "Kotoba/Systems/Window/Window.hpp"
 #include <iostream>
-#include <string>
-#include <vector>
-
 namespace Test{
 
     using namespace Kotoba;
@@ -165,29 +151,11 @@ namespace Test{
 
         dialogue.input.addBinding(InputConditions::SignalDown( InputDevice::Mouse::Button::Left),[&dialogue, &scene](const InputDevice::Event&) {
 
-                if(!dialogue.dialogue.next()) return;
-
-                auto* text = scene.get<TextComponent>(dialogue.textEntity());
-
-                if(!text) return;
-
-                if(!dialogue.dialogue.current()) return;
-
-                text->text = *dialogue.dialogue.current();
-
             });
 
         dialogue.input.addBinding(InputConditions::SignalPressed( InputDevice::Mouse::Button::Right), [&dialogue, &scene](const InputDevice::Event&) {
 
-             if(!dialogue.dialogue.previous()) return;
 
-                auto* text = scene.get<TextComponent>(dialogue.textEntity());
-
-                if(!text) return;
-
-                if(!dialogue.dialogue.current()) return;
-                
-                text->text = *dialogue.dialogue.current();
 
         });
 
