@@ -3,6 +3,7 @@
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Resources/Filesystem/ByteReader.hpp"
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <utility>
 
@@ -21,6 +22,7 @@ namespace Kotoba{
                 if(this->virtualRoot.empty()) throw Kotoba::InitializationException("Project root cannot be empty", ErrorCode::InvalidArgument);
             }
 
+        std::optional<std::ifstream> openFile(const std::filesystem::path& filePath) const;
         //Loading
         bool exists(const std::filesystem::path& file) const;//returns true if the given path exists within the virtual root of the project
         std::optional<std::filesystem::path> resolve(const std::filesystem::path& file) const;//returns the location of the file if it could be found, nullopt otherwise

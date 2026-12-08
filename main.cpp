@@ -19,8 +19,8 @@ namespace Test{
 
     SceneConfig sceneConfig{
 
-        .initialScene = "main",
-        .autoSwapOnCreation = false,
+        //.initialScene = "main",
+        .autoSwapOnCreation = true,
         .destroyPreviousOnSwap = false
     };
 
@@ -79,9 +79,11 @@ namespace Test{
 
     Scene* initializeScenes(Engine& engine, const TestConfig& config){
 
-        engine.scene().create("second");
-        engine.scene().swap(engine.persistency().loadSave(config.projectRoot, 0));
+        //engine.scene().create("second");
+        //engine.scene().swap(engine.persistency().loadSave(config.projectRoot / "Saves/", 0));
         //engine.scene().swap("main");
+
+        engine.scene().load("Scenes/main.json");
         return engine.scene().activeScene();
     }
 
@@ -179,11 +181,11 @@ namespace Test{
 
         dispatcher.bind(InputConditions::SignalPressed(InputDevice::Keyboard::Button::Space),[&engine](const InputDevice::Event&){
             
-            engine.persistency().createSave("", 0, engine.scene().currentSceneID());
+            engine.persistency().createSave("Saves/", 0, engine.scene().currentSceneID());
 
-            engine.scene().swap("second");
+            //engine.scene().swap("second");
 
-            std::cout << "affection: " << *engine.persistency().globalVariables().getCopy<i32>("affection") << "\n";
+            engine.scene().saveAll("Scenes/");
 
         });
 

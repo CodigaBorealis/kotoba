@@ -4,21 +4,24 @@
 #include "Kotoba/Core/Exception.hpp"
 #include "Kotoba/Systems/Scene/Scene.hpp"
 #include "Kotoba/Systems/Scene/SceneManager.hpp"
+#include "Kotoba/Systems/Scene/Serialization/SceneSerializer.hpp"
 
 namespace Kotoba{
 
     class ResourceManager;
+    class NativeFilesystem;
 
     class SceneSubsystem{
 
         public:
 
-        explicit constexpr SceneSubsystem(ResourceManager& resources, const SceneConfig& config)
+        explicit constexpr SceneSubsystem(ResourceManager& resources, NativeFilesystem& filesystem, const SceneConfig& config)
             :
             manager(resources),
             currentSceneName(std::move(config.initialScene)),
             autoSwapOnCreation(config.autoSwapOnCreation),
-            destroyPreviousOnSwap(config.destroyPreviousOnSwap)
+            destroyPreviousOnSwap(config.destroyPreviousOnSwap),
+            serializer(filesystem)
             {
                 if(!this->currentSceneName.empty()){
 
@@ -52,6 +55,12 @@ namespace Kotoba{
         - @throws SceneException If there is no active scene.
         */
 
+        void saveCurrent(const std::filesystem::path& outputFolder);
+        
+        void saveAll(const std::filesystem::path& outputFolder);
+
+        void load(const std::filesystem::path& sceneJSON);
+
         Scene* activeScene(){
 
             if(!manager.currentScene()) throw Kotoba::SceneException("There is no active scene, use swap after creating your scene", ErrorCode::NullPointerException);
@@ -70,5 +79,6 @@ namespace Kotoba{
         bool autoSwapOnCreation{false};
         bool destroyPreviousOnSwap{false};
         SceneManager manager;
+        SceneSerializer serializer;
     };
 }

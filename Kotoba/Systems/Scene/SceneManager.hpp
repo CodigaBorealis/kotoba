@@ -23,10 +23,22 @@ namespace Kotoba{
         void erase(const std::string& name);
         void deactivateCurrentScene();//to avoid crashing if the resources are still being used
 
+        void add(const std::string& name, Scene scene);
+
         //Since current may be nullptr between changes the other subsystems should skip doing anything until it has a valid scene
         Scene* currentScene(){
 
             return current;
+        }
+
+        const std::unordered_map<std::string, Scene>& scenes() const{
+
+            return storage;
+        }
+
+        std::unordered_map<std::string, Scene>& scenes(){
+
+            return storage;
         }
 
         private:

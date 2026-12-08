@@ -40,6 +40,7 @@ namespace Kotoba{
         //IO errors
         FilesystemError,
         FileNotFound,
+        FileInvalidFormat,
         //nullptr
         NullPointerException = std::numeric_limits<u32>::max()
         

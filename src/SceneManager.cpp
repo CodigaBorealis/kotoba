@@ -78,4 +78,11 @@ namespace Kotoba{
 
         current = nullptr;
     }
+
+    void SceneManager::add(const std::string& name, Scene scene){
+
+        if(storage.contains(name)) throw Kotoba::SceneException("There is already a scene with this name: " + name, ErrorCode::SceneCreationFailed);
+        
+        storage[name] = std::move(scene);
+    }
 }

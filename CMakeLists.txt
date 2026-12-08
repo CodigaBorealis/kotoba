@@ -12,7 +12,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
     #add_link_options(-fsanitize=address)
 
 find_package(raylib 5.0 REQUIRED)
-
+find_package(nlohmann_json 3.11 REQUIRED)
 
 add_executable(Kotoba
     src/Window.cpp
@@ -49,12 +49,16 @@ add_executable(Kotoba
     src/PointerHItTester.cpp
     src/InputEventProcessor.cpp
     src/Camera.cpp
+    src/EntityDeserializer.cpp
+    src/EntitySerializer.cpp
+    src/SceneSerializer.cpp
     main.cpp
 )
 
 target_link_libraries(Kotoba
     PRIVATE
         raylib
+        nlohmann_json::nlohmann_json
 )
 
 target_include_directories(Kotoba

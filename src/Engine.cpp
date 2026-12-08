@@ -23,7 +23,7 @@ namespace Kotoba{
             window(config.window),
             resources(config.projectRoot),
             graphics(window, resources.resources(), config.renderer),
-            scene(resources.resources(), config.scene),
+            scene(resources.resources(), resources.filesystem(), config.scene),
             audio(resources.resources()),
             persistency(resources.filesystem(), platform.systemClock())
             {}

@@ -8,8 +8,19 @@
 #include <iterator>
 #include <optional>
 #include <vector>
+#include <utility>
 
 namespace Kotoba{
+
+    std::optional<std::ifstream> NativeFilesystem::openFile(const std::filesystem::path& filePath) const{
+
+        std::ifstream file{filePath};
+        
+        if(!file.is_open()) return std::nullopt;
+
+        return std::optional<std::ifstream>{std::move(file)};
+    }
+
     /**
     - Checks whether a path resolves inside the virtual root directory.
     - @param path File or directory path to validate.
@@ -20,19 +31,19 @@ namespace Kotoba{
 
         if(path.empty()) return false;
 
-        std::filesystem::path root{std::filesystem::weakly_canonical(virtualRoot)};
+        std::filesystem::path root = std::filesystem::weakly_canonical(virtualRoot);
         
-        std::filesystem::path target{std::filesystem::weakly_canonical(path.is_absolute() ? path : root / path)};
+        std::filesystem::path target = std::filesystem::weakly_canonical(path.is_absolute() ? path : root / path);
 
-        auto rootIt{root.begin()};
-        auto targetIt{target.begin()};
+        if(root == target) return true;
 
-        for(; rootIt != root.end(); ++rootIt, ++targetIt){
+        std::string rootString = root.string();
 
-            if(targetIt == target.end() || *rootIt != *targetIt) return false;
-        }
+        if(!rootString.empty() && rootString.back() != std::filesystem::path::preferred_separator)  rootString.push_back(std::filesystem::path::preferred_separator);
 
-        return true;
+        const std::string targetString = target.string();
+
+        return targetString.size() > rootString.size() && targetString.compare(0, rootString.size(), rootString) == 0;
     }
     /**
     - Checks whether a valid path within the virtual root exists on disk.
@@ -205,7 +216,7 @@ namespace Kotoba{
 
         auto resolved{resolve(file)};
 
-        if(!resolved || !std::filesystem::exists(*resolved)) throw Kotoba::IOException("File not found: " + resolved->string(), ErrorCode::FileNotFound);
+        if(!resolved || !std::filesystem::exists(*resolved)) throw Kotoba::IOException("File not found: " + file.string(), ErrorCode::FileNotFound);
 
         std::ifstream stream{*resolved, std::ios::binary};
     

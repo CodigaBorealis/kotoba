@@ -4,6 +4,7 @@
 #include "Kotoba/Math/Vec.hpp"
 #include <vector>
 #include <nlohmann/json.hpp>
+#include "CommonSerializers.hpp"
 
 namespace Kotoba{
 
@@ -91,36 +92,6 @@ namespace nlohmann{
 
                 anchor = static_cast<Anchor>(j.get<int>());
             }
-        }
-    };
- 
-    template<>
-
-    struct adl_serializer<Kotoba::Vec2f>{
-
-        static void to_json(json& j, const Kotoba::Vec2f& v){
-
-            j = json::array({v.x, v.y});
-        }
-        static void from_json(const json& j, Kotoba::Vec2f& vector){
-
-            j.at(0).get_to(vector.x);
-            j.at(1).get_to(vector.y);
-        }
-    };
-    
-    template<>
-
-    struct adl_serializer<Kotoba::Vec2i>{
-
-        static void to_json(json& j, const Kotoba::Vec2i& v){
-
-            j = json::array({v.x, v.y});
-        }
-        static void from_json(const json& j, Kotoba::Vec2i& vector){
-
-            j.at(0).get_to(vector.x);
-            j.at(1).get_to(vector.y);
         }
     };
 
